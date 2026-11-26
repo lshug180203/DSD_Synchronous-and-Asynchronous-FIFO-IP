@@ -1,0 +1,54 @@
+====================================================================
+ tb_apb_fifo_slave START (SEED=0x20261125)
+====================================================================
+[CFG0_DEFAULT_8x16] START: DATA_WIDTH=8, FIFO_DEPTH=16, AF=14, AE=2, FIFO_INFO=0x07011008
+[CFG0_DEFAULT_8x16] APB-TC01: Reset Defaults & Co-Reset
+[CFG0_DEFAULT_8x16] APB-TC02: APB4 SETUP/ACCESS Timing, Back-to-Back, Aborted SETUP
+[CFG0_DEFAULT_8x16] APB-TC03: Live sync_fifo Status & Occupancy Tracking
+[CFG0_DEFAULT_8x16] APB-TC04: 0x14 CONTROL RW Mask & 0x1C FIFO_INFO
+[CFG0_DEFAULT_8x16] APB-TC05: Invalid/Unaligned PADDR & All 8 RO-Register Writes
+[CFG0_DEFAULT_8x16] APB-TC06: Live async_fifo CDC Snapshot Coherency & Monotonicity
+[CFG0_DEFAULT_8x16] APB-TC07: Stopped/In-Reset Async Clocks & Cycle-1 ASYNC_STATUS=0xA Preservation
+[CFG0_DEFAULT_8x16] APB-TC08: 32-bit ERROR_COUNT & DEMO_STATUS CDC
+[CFG0_DEFAULT_8x16] RANDOM STRESS: target sync>=6000, async>=6000, apb>=2200
+[CFG0_DEFAULT_8x16] RANDOM STRESS DONE: sync_txns=6722 async_txns=6002 apb_txns=2866 err=0
+[CFG0_DEFAULT_8x16] COMPLETE: total_fifo=12808 total_apb=3067 errors=0
+[CFG1_PARAM_32x32] START: DATA_WIDTH=32, FIFO_DEPTH=32, AF=28, AE=4, FIFO_INFO=0x07012020
+[CFG1_PARAM_32x32] APB-TC01: Reset Defaults & Co-Reset
+[CFG1_PARAM_32x32] APB-TC02: APB4 SETUP/ACCESS Timing, Back-to-Back, Aborted SETUP
+[CFG1_PARAM_32x32] APB-TC03: Live sync_fifo Status & Occupancy Tracking
+[CFG1_PARAM_32x32] APB-TC04: 0x14 CONTROL RW Mask & 0x1C FIFO_INFO
+[CFG1_PARAM_32x32] APB-TC05: Invalid/Unaligned PADDR & All 8 RO-Register Writes
+[CFG1_PARAM_32x32] APB-TC06: Live async_fifo CDC Snapshot Coherency & Monotonicity
+[CFG1_PARAM_32x32] RANDOM STRESS: target sync>=2000, async>=2000, apb>=600
+[CFG1_PARAM_32x32] RANDOM STRESS DONE: sync_txns=2410 async_txns=2000 apb_txns=950 err=0
+[CFG1_PARAM_32x32] COMPLETE: total_fifo=4544 total_apb=1183 errors=0
+====================================================================
+ COVERAGE SUMMARY (20 BINS)
+   [00] Reset defaults & co-reset (0x00/0x08=0xA, 0x1C)  :      2 (cfg0=    1, cfg1=    1)
+   [01] APB4 IDLE-gap reads and writes                   :   3305 (cfg0= 2372, cfg1=  933)
+   [02] APB4 back-to-back transfers (PSEL held)          :    943 (cfg0=  694, cfg1=  249)
+   [03] APB4 aborted SETUP (no write, PSLVERR=0)         :      2 (cfg0=    1, cfg1=    1)
+   [04] All 9 registers read (0x00..0x20)                :   3228 (cfg0= 2327, cfg1=  901)
+   [05] 0x14 CONTROL RW & [31:3] zero masking            :      2 (cfg0=    1, cfg1=    1)
+   [06] Unaligned PADDR[1:0]!=0 PSLVERR & PRDATA=0       :     10 (cfg0=    5, cfg1=    5)
+   [07] Unmapped PADDR PSLVERR & PRDATA=0                :     10 (cfg0=    5, cfg1=    5)
+   [08] Illegal PWRITE=1 to all 8 RO registers           :      2 (cfg0=    1, cfg1=    1)
+   [09] Live sync_fifo flags & count via APB             :     20 (cfg0=    8, cfg1=   12)
+   [10] sync_fifo overflow/underflow/simultaneous R/W    :   4737 (cfg0= 3601, cfg1= 1136)
+   [11] Live async_fifo CDC fill monotonicity            :     12 (cfg0=    4, cfg1=    8)
+   [12] Live async_fifo CDC drain & RD<=WR               :      8 (cfg0=    3, cfg1=    5)
+   [13] async_fifo overflow/underflow/wrap-around        :   7657 (cfg0= 5846, cfg1= 1811)
+   [14] Cycle-1 ASYNC_STATUS=0xA with rd_clk stopped     :      1 (cfg0=    1, cfg1=    0)
+   [15] rd_rst_n=0 held while rd_clk toggles             :      1 (cfg0=    1, cfg1=    0)
+   [16] wr_clk stopped / wr_rst_n=0 no-hang recovery     :      1 (cfg0=    1, cfg1=    0)
+   [17] 0x18 ERROR_COUNT & 0x20 DEMO_STATUS CDC          :      1 (cfg0=    1, cfg1=    0)
+   [18] Concurrent randomized Sync+Async+APB stress      :      2 (cfg0=    1, cfg1=    1)
+   [19] Parameterized 32x32 FIFO_INFO=0x07012020 & depth :      2 (cfg0=    0, cfg1=    2)
+--------------------------------------------------------------------
+   Coverage Bins Hit     : 20 / 20 (100.0%)
+   Total FIFO Txns       : 17352 (cfg0=12808, cfg1=4544)
+   Total APB4 Txns       : 4250 (cfg0=3067, cfg1=1183)
+   Total Errors          : 0 (cfg0=0, cfg1=0)
+====================================================================
+TEST PASSED

@@ -1,0 +1,101 @@
+﻿=== COMPILE COMMAND: iverilog -g2012 -Wall -s tier2_boundary_e2e -I C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e -Y .sv -Y .v -y C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\rtl -y C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\fpga\ip -l C:\altera_lite\24.1std\quartus\eda\sim_lib\altera_mf.v -o C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\logs\tier2_boundary_e2e.vvp C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e\tier2_boundary_e2e.sv ===
+=== COMPILE EXIT: 0 (Warnings: 0) ===
+=== SIM COMMAND: vvp C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\logs\tier2_boundary_e2e.vvp +SEED=20261125 +WAVE +WAVEFILE=C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\waves\tier2_boundary_e2e.vcd ===
+TIER 2 E2E START (SEED=-743695870)
+VCD info: dumpfile C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\waves\tier2_boundary_e2e.vcd opened for output.
+ Note : Cyclone IV E PLL was reset
+Time: 0  Instance: tier2_boundary_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T2_F02_01 (time=110000)
+PASS: T2_F02_02 (time=1220000)
+PASS: T2_F02_03 (time=1650000)
+PASS: T2_F02_04 (time=4744000)
+PASS: T2_F02_05 (time=7420000)
+PASS: T2_F03_01 (time=8210000)
+PASS: T2_F03_02 (time=8573000)
+PASS: T2_F03_03 (time=8636000)
+PASS: T2_F03_04 (time=8830000)
+PASS: T2_F03_05 (time=8901000)
+PASS: T2_F04_01 (time=9290000)
+PASS: T2_F04_02 (time=9560000)
+PASS: T2_F04_03 (time=9930000)
+PASS: T2_F04_04 (time=10310000)
+PASS: T2_F04_05 (time=10830000)
+PASS: T2_F05_01 (time=24482000)
+PASS: T2_F05_02 (time=37793000)
+PASS: T2_F05_03 (time=38417000)
+PASS: T2_F05_04 (time=39296000)
+PASS: T2_F05_05 (time=43389000)
+PASS: T2_F06_01 (time=43429000)
+PASS: T2_F06_02 (time=43486000)
+PASS: T2_F06_03 (time=43546000)
+PASS: T2_F06_04 (time=44216000)
+PASS: T2_F06_05 (time=47882000)
+PASS: T2_F07_01 (time=48550000)
+PASS: T2_F07_02 (time=49220000)
+PASS: T2_F07_03 (time=49570000)
+PASS: T2_F07_04 (time=50936000)
+PASS: T2_F07_05 (time=57108000)
+PASS: T2_F08_01 (time=57860000)
+PASS: T2_F08_02 (time=62884000)
+PASS: T2_F08_03 (time=63188000)
+PASS: T2_F08_04 (time=63755000)
+PASS: T2_F08_05 (time=68104000)
+PASS: T2_F09_01 (time=69010000)
+PASS: T2_F09_02 (time=69310000)
+PASS: T2_F09_03 (time=69790000)
+PASS: T2_F09_04 (time=69971000)
+PASS: T2_F09_05 (time=70150000)
+PASS: T2_F10_01 (time=70400000)
+PASS: T2_F10_02 (time=72630000)
+PASS: T2_F10_03 (time=78445000)
+PASS: T2_F10_04 (time=81000000)
+PASS: T2_F10_05 (time=82540000)
+PASS: T2_F11_01 (time=83100000)
+PASS: T2_F11_02 (time=133460000)
+PASS: T2_F11_03 (time=183500000)
+PASS: T2_F11_04 (time=233720000)
+PASS: T2_F11_05 (time=265750000)
+PASS: T2_F12_01 (time=329629000)
+PASS: T2_F12_02 (time=393810000)
+PASS: T2_F12_03 (time=469040000)
+PASS: T2_F12_04 (time=499161000)
+PASS: T2_F12_05 (time=573035000)
+PASS: T2_F13_01 (time=573740000)
+PASS: T2_F13_02 (time=573940000)
+PASS: T2_F13_03 (time=575220000)
+PASS: T2_F13_04 (time=576210000)
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 576510000  Instance: tier2_boundary_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T2_F13_05 (time=591370000)
+PASS: T2_F14_01 (time=592727000)
+PASS: T2_F14_02 (time=593100000)
+PASS: T2_F14_03 (time=593150000)
+PASS: T2_F14_04 (time=594024000)
+PASS: T2_F14_05 (time=624580000)
+PASS: T2_F15_01 (time=624776000)
+PASS: T2_F15_02 (time=624830000)
+PASS: T2_F15_03 (time=627420000)
+PASS: T2_F15_04 (time=627706000)
+PASS: T2_F15_05 (time=628846000)
+ Note : Cyclone IV E PLL was reset
+Time: 628846000  Instance: tier2_boundary_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 629130000  Instance: tier2_boundary_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T2_F16_01 (time=629830000)
+PASS: T2_F16_02 (time=631870000)
+ Note : Cyclone IV E PLL was reset
+Time: 631870000  Instance: tier2_boundary_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 632170000  Instance: tier2_boundary_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T2_F16_03 (time=640750000)
+PASS: T2_F16_04 (time=648310000)
+ Note : Cyclone IV E PLL was reset
+Time: 648310000  Instance: tier2_boundary_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 648610000  Instance: tier2_boundary_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T2_F16_05 (time=659930000)
+------------------------------------------------------------
+Tier 2 Boundary E2E Summary: 75/75 passed, 0 failed
+TEST PASSED
+C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e\tier2_boundary_e2e.sv:1695: $finish called at 659930000 (1ps)
+=== SIM EXIT: 0 ===

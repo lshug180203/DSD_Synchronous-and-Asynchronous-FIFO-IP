@@ -1,0 +1,43 @@
+﻿VCD info: dumpfile testbench/waves/tb_async_fifo.vcd opened for output.
+====================================================================
+ tb_async_fifo START (DATA_WIDTH=8, FIFO_DEPTH=16, AF=14, AE=2)
+====================================================================
+[ATC01] Reset defaults, staggered reset release orders, mid-op dual reset recovery...
+[ATC01] PASS (err_cnt=0)
+[ATC02] Fill to full, thresholds, 1-cycle registered dout latency, drain to empty...
+[ATC02] PASS (err_cnt=0)
+[ATC03] Overflow (wr_en && full) and Underflow (rd_en && empty) protection...
+[ATC03] PASS (err_cnt=0)
+[ATC04] Multi-cycle pointer wrap-around (>= 80 transactions)...
+[ATC04] PASS (80 wrap-around txns, err_cnt=0)
+[ATC05-P0] Starting 100MHz wr vs 37.037MHz rd (fast wr / slow rd) (target >= 10000 accepted txns)...
+[ATC05-P0] PASS: wr_txns=10000 rd_txns=10000 err_cnt=0
+[ATC05-P1] Starting 37.037MHz wr vs 100MHz rd (slow wr / fast rd) (target >= 10000 accepted txns)...
+[ATC05-P1] PASS: wr_txns=10000 rd_txns=10000 err_cnt=0
+[ATC05-P2] Starting 100MHz wr vs 97MHz rd (near-equal drift) (target >= 10000 accepted txns)...
+[ATC05-P2] PASS: wr_txns=10000 rd_txns=10000 err_cnt=0
+[ATC05-P3] Starting 100MHz wr vs 100MHz rd (+3.3ns phase shift) (target >= 10000 accepted txns)...
+[ATC05-P3] PASS: wr_txns=10000 rd_txns=10000 err_cnt=0
+====================================================================
+ COVERAGE SUMMARY
+   full asserted cycles         : 62495
+   empty asserted cycles        : 60861
+   almost_full asserted cycles  : 84545
+   almost_empty asserted cycles : 82371
+   overflow attempts blocked    : 50618
+   underflow attempts blocked   : 49275
+   wr_bin MSB wrap-arounds      : 2507
+   rd_bin MSB wrap-arounds      : 2507
+   staggered wr_rst_n first     : 1
+   staggered rd_rst_n first     : 1
+   mid-op dual reset recoveries : 1
+   ATC05 Profile 0 (100/37MHz)  : 10000 wr / 10000 rd
+   ATC05 Profile 1 (37/100MHz)  : 10000 wr / 10000 rd
+   ATC05 Profile 2 (100/97MHz)  : 10000 wr / 10000 rd
+   ATC05 Profile 3 (100/100+ph) : 10000 wr / 10000 rd
+   Total accepted writes/reads  : 40130 / 40126 (reset_discarded=4, dout_checked=40126)
+   Remaining scoreboard queue   : 0
+   Total error count            : 0
+====================================================================
+TEST PASSED
+testbench\tb_async_fifo.sv:959: $finish called at 1944183035 (1ps)

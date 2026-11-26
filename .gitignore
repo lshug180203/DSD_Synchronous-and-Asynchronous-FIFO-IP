@@ -1,0 +1,39 @@
+# =============================================================================
+# .gitignore — DSD Midterm Project Topic 7: Synchronous & Asynchronous FIFO IP
+# =============================================================================
+
+# 1. Raw VCD waveform dumps (550+ MB total; tier2 & tier4 exceed GitHub's 100 MB limit)
+#    Note: PNG waveform renders (testbench/waves/*.png) and render_waveforms.py ARE tracked!
+#    To regenerate all .vcd files locally: powershell -ExecutionPolicy Bypass -File testbench/e2e/run_e2e.ps1 -Wave
+testbench/waves/*.vcd
+*.vcd
+*.wlf
+*.fst
+
+# 2. Compiled simulation binaries & temporary artifacts
+*.vvp
+*.out
+work/
+transcript
+vsim.wlf
+
+# 3. Quartus Prime internal database caches (regenerated automatically by Quartus)
+#    Note: fpga/output_files/*.rpt, *.summary, *.pin, *.smsg, *.sof ARE tracked as D4 evidence!
+fpga/db/
+fpga/incremental_db/
+fpga/simulation/
+fpga/greybox_tmp/
+fpga/hc_output/
+fpga/*.qws
+fpga/*.bak*
+fpga/output_files/*.qmsg
+fpga/output_files/*.jdi
+fpga/output_files/*.sld
+
+# 4. OS / Python / Editor temporary files
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+~$*.pptx
+~$*.docx

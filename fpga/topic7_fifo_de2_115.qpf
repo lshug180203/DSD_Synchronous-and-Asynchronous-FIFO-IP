@@ -1,0 +1,6 @@
+QUARTUS_VERSION = "24.1"
+DATE = "17:58:00  November 25, 2026"
+
+# Revisions
+
+PROJECT_REVISION = "topic7_fifo_de2_115"

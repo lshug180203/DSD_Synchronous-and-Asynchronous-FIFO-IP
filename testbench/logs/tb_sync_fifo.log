@@ -1,0 +1,82 @@
+====================================================================
+  Topic 7 Synchronous FIFO Unit Verification (tb_sync_fifo)
+====================================================================
+--- Starting CFG0_DEFAULT_8x16 (DATA_WIDTH=8, FIFO_DEPTH=16, AF=14, AE=2, SEED=0x20260701) ---
+[CFG0_DEFAULT_8x16] TC01 (Reset)           : PASS
+[CFG0_DEFAULT_8x16] TC02 (Single Write)    : PASS
+[CFG0_DEFAULT_8x16] TC03 (Write to Full)   : PASS
+[CFG0_DEFAULT_8x16] TC04 (Single Read)     : PASS
+[CFG0_DEFAULT_8x16] TC05 (Read to Empty)   : PASS
+[CFG0_DEFAULT_8x16] TC06 (Overflow)        : PASS
+[CFG0_DEFAULT_8x16] TC07 (Underflow)       : PASS
+[CFG0_DEFAULT_8x16] TC08 (Simultaneous R/W): PASS
+[CFG0_DEFAULT_8x16] TC09 (Write Bursts)    : PASS
+[CFG0_DEFAULT_8x16] TC10 (Read Bursts)     : PASS
+[CFG0_DEFAULT_8x16] TC11 (Thresholds)      : PASS
+[CFG0_DEFAULT_8x16] TC12 (Wrap & Mid-Rst)  : PASS
+[CFG0_DEFAULT_8x16] RANDOM STRESS          : PASS (acc_wr=5008, acc_rd=5008, total_acc=10016, cycles=15590)
+--- Starting CFG1_NPOT_8x6 (DATA_WIDTH=8, FIFO_DEPTH=6, AF=5, AE=1, SEED=0x20271610) ---
+[CFG1_NPOT_8x6] TC01 (Reset)           : PASS
+[CFG1_NPOT_8x6] TC02 (Single Write)    : PASS
+[CFG1_NPOT_8x6] TC03 (Write to Full)   : PASS
+[CFG1_NPOT_8x6] TC04 (Single Read)     : PASS
+[CFG1_NPOT_8x6] TC05 (Read to Empty)   : PASS
+[CFG1_NPOT_8x6] TC06 (Overflow)        : PASS
+[CFG1_NPOT_8x6] TC07 (Underflow)       : PASS
+[CFG1_NPOT_8x6] TC08 (Simultaneous R/W): PASS
+[CFG1_NPOT_8x6] TC09 (Write Bursts)    : PASS
+[CFG1_NPOT_8x6] TC10 (Read Bursts)     : PASS
+[CFG1_NPOT_8x6] TC11 (Thresholds)      : PASS
+[CFG1_NPOT_8x6] TC12 (Wrap & Mid-Rst)  : PASS
+[CFG1_NPOT_8x6] RANDOM STRESS          : PASS (acc_wr=1251, acc_rd=1251, total_acc=2502, cycles=4201)
+--- Starting CFG2_NPOT_8x10 (DATA_WIDTH=8, FIFO_DEPTH=10, AF=8, AE=2, SEED=0x20242523) ---
+[CFG2_NPOT_8x10] TC01 (Reset)           : PASS
+[CFG2_NPOT_8x10] TC02 (Single Write)    : PASS
+[CFG2_NPOT_8x10] TC03 (Write to Full)   : PASS
+[CFG2_NPOT_8x10] TC04 (Single Read)     : PASS
+[CFG2_NPOT_8x10] TC05 (Read to Empty)   : PASS
+[CFG2_NPOT_8x10] TC06 (Overflow)        : PASS
+[CFG2_NPOT_8x10] TC07 (Underflow)       : PASS
+[CFG2_NPOT_8x10] TC08 (Simultaneous R/W): PASS
+[CFG2_NPOT_8x10] TC09 (Write Bursts)    : PASS
+[CFG2_NPOT_8x10] TC10 (Read Bursts)     : PASS
+[CFG2_NPOT_8x10] TC11 (Thresholds)      : PASS
+[CFG2_NPOT_8x10] TC12 (Wrap & Mid-Rst)  : PASS
+[CFG2_NPOT_8x10] RANDOM STRESS          : PASS (acc_wr=1255, acc_rd=1255, total_acc=2510, cycles=3971)
+--- Starting CFG3_WIDE_32x8 (DATA_WIDTH=32, FIFO_DEPTH=8, AF=6, AE=2, SEED=0x20253432) ---
+[CFG3_WIDE_32x8] TC01 (Reset)           : PASS
+[CFG3_WIDE_32x8] TC02 (Single Write)    : PASS
+[CFG3_WIDE_32x8] TC03 (Write to Full)   : PASS
+[CFG3_WIDE_32x8] TC04 (Single Read)     : PASS
+[CFG3_WIDE_32x8] TC05 (Read to Empty)   : PASS
+[CFG3_WIDE_32x8] TC06 (Overflow)        : PASS
+[CFG3_WIDE_32x8] TC07 (Underflow)       : PASS
+[CFG3_WIDE_32x8] TC08 (Simultaneous R/W): PASS
+[CFG3_WIDE_32x8] TC09 (Write Bursts)    : PASS
+[CFG3_WIDE_32x8] TC10 (Read Bursts)     : PASS
+[CFG3_WIDE_32x8] TC11 (Thresholds)      : PASS
+[CFG3_WIDE_32x8] TC12 (Wrap & Mid-Rst)  : PASS
+[CFG3_WIDE_32x8] RANDOM STRESS          : PASS (acc_wr=1254, acc_rd=1254, total_acc=2508, cycles=3792)
+====================================================================
+  Functional Coverage Summary (Aggregated Across 4 Configurations)
+====================================================================
+  [00] wr_accepted              :     9493  (cfg0=5287, cfg1=1367, cfg2=1434, cfg3=1405)
+  [01] rd_accepted              :     9477  (cfg0=5280, cfg1=1365, cfg2=1430, cfg3=1402)
+  [02] sim_rw_mid               :     4822  (cfg0=2610, cfg1=747, cfg2=741, cfg3=724)
+  [03] sim_rw_empty             :      810  (cfg0=519, cfg1=84, cfg2=100, cfg3=107)
+  [04] sim_rw_full              :      711  (cfg0=392, cfg1=117, cfg2=101, cfg3=101)
+  [05] overflow_blocked         :     4455  (cfg0=2508, cfg1=672, cfg2=723, cfg3=552)
+  [06] underflow_blocked        :     4123  (cfg0=2278, cfg1=718, cfg2=604, cfg3=523)
+  [07] full_hit                 :     7377  (cfg0=4030, cfg1=1205, cfg2=1131, cfg3=1011)
+  [08] empty_hit                :     6777  (cfg0=3630, cfg1=1212, cfg2=951, cfg3=984)
+  [09] almost_full_rise         :      325  (cfg0=136, cfg1=79, cfg2=56, cfg3=54)
+  [10] almost_full_fall         :      325  (cfg0=136, cfg1=79, cfg2=56, cfg3=54)
+  [11] almost_empty_rise        :      262  (cfg0=82, cfg1=82, cfg2=40, cfg3=58)
+  [12] almost_empty_fall        :      266  (cfg0=83, cfg1=83, cfg2=41, cfg3=59)
+  [13] wr_ptr_wrap              :      865  (cfg0=328, cfg1=224, cfg2=140, cfg3=173)
+  [14] rd_ptr_wrap              :      865  (cfg0=328, cfg1=224, cfg2=140, cfg3=173)
+  [15] mid_op_reset_recovery    :        4  (cfg0=1, cfg1=1, cfg2=1, cfg3=1)
+  Coverage Bins Hit: 16 / 16 (100.0%)
+====================================================================
+  Total Errors: 0 (cfg0=0, cfg1=0, cfg2=0, cfg3=0)
+TEST PASSED

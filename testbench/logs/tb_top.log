@@ -1,0 +1,31 @@
+====================================================================
+  Topic 7 DE2-115 Top-Level Integration TB (tb_top) SEED=-1313599794
+====================================================================
+[TOP01] Checking reset defaults & PLL lock acquisition (< 200 cycles)...
+[TOP01] PASS (PLL locked in 6 CLOCK_50 cycles)
+[TOP02] Running Counter mode (target >= 1050 checked words)...
+[TOP02] PASS (checked=1059 words, dc_rd_count=1059, wr_hb=180, rd_hb=66)
+[TOP03] KEY[1]=0 soft-clear -> LFSR mode (target >= 1050 checked words)...
+[TOP03] PASS (checked=1059 LFSR words, total_checked=2118)
+[TOP04] Exercising SW[2] stall, KEY[3] HEX freeze, SW[3] drain, SW[2]&SW[3] hold, SW[0] pause, KEY[0] override...
+[TOP04] PASS
+====================================================================
+  Functional Coverage Summary (tb_top)
+====================================================================
+  [00] pll_lock_achieved        : 1
+  [01] counter_mode_pass        : 1
+  [02] lfsr_mode_pass           : 1
+  [03] fifo_full_via_sw2        : 1
+  [04] fifo_empty_via_sw3       : 1
+  [05] sw2_sw3_hold             : 1
+  [06] sw0_pause_resume         : 1
+  [07] key3_hex_freeze          : 1
+  [08] key1_soft_clear          : 1
+  [09] key0_override            : 1
+  [10] wr_rd_heartbeats         : 1
+  [11] hex6_all_16_digits       : 1
+  Coverage Bins Hit            : 12 / 12 (100.0%)
+  Total Scoreboard Words       : wr=2180 rd=2165 (discarded_on_rst=15, q_rem=0)
+  Total Errors                 : 0
+====================================================================
+TEST PASSED

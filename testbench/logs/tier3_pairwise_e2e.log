@@ -1,0 +1,28 @@
+﻿=== COMPILE COMMAND: iverilog -g2012 -Wall -s tier3_pairwise_e2e -I C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e -Y .sv -Y .v -y C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\rtl -y C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\fpga\ip -l C:\altera_lite\24.1std\quartus\eda\sim_lib\altera_mf.v -o C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\logs\tier3_pairwise_e2e.vvp C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e\tier3_pairwise_e2e.sv ===
+=== COMPILE EXIT: 0 (Warnings: 0) ===
+=== SIM COMMAND: vvp C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\logs\tier3_pairwise_e2e.vvp +SEED=20261125 +WAVE +WAVEFILE=C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\waves\tier3_pairwise_e2e.vcd ===
+TIER 3 E2E START (SEED=-743695870)
+VCD info: dumpfile C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\waves\tier3_pairwise_e2e.vcd opened for output.
+PASS: T3_PW_01 (time=4710000)
+PASS: T3_PW_02 (time=5320000)
+PASS: T3_PW_03 (time=9710000)
+PASS: T3_PW_04 (time=11710000)
+PASS: T3_PW_05 (time=12425000)
+PASS: T3_PW_06 (time=14005000)
+PASS: T3_PW_07 (time=28509000)
+PASS: T3_PW_08 (time=43008000)
+PASS: T3_PW_09 (time=51737000)
+PASS: T3_PW_10 (time=58937000)
+PASS: T3_PW_11 (time=82589000)
+PASS: T3_PW_12 (time=90580000)
+PASS: T3_PW_13 (time=106240000)
+PASS: T3_PW_14 (time=115523000)
+PASS: T3_PW_15 (time=118820000)
+PASS: T3_PW_16 (time=122565000)
+PASS: T3_PW_17 (time=123765000)
+PASS: T3_PW_18 (time=124525000)
+------------------------------------------------------------
+Tier 3 Pairwise E2E Summary: 18/18 passed, 0 failed
+TEST PASSED
+C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e\tier3_pairwise_e2e.sv:593: $finish called at 124525000 (1ps)
+=== SIM EXIT: 0 ===

@@ -1,0 +1,1 @@
+Info (10281): Verilog HDL Declaration information at pattern_generator.sv(31): object "LFSR_REP" differs only in case from object "lfsr_rep" in the same scope File: C:/Users/ADMIN/Documents/DSD/Topic7_FIFO_IP/rtl/pattern_generator.sv Line: 31

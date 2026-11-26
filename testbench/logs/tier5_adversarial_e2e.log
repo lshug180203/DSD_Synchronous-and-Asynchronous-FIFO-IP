@@ -1,0 +1,40 @@
+﻿=== COMPILE COMMAND: iverilog -g2012 -Wall -s tier5_adversarial_e2e -I C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e -Y .sv -Y .v -y C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\rtl -y C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\fpga\ip -l C:\altera_lite\24.1std\quartus\eda\sim_lib\altera_mf.v -o C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\logs\tier5_adversarial_e2e.vvp C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e\tier5_adversarial_e2e.sv ===
+=== COMPILE EXIT: 0 (Warnings: 0) ===
+=== SIM COMMAND: vvp C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\logs\tier5_adversarial_e2e.vvp +SEED=20261125 +WAVE +WAVEFILE=C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\waves\tier5_adversarial_e2e.vcd ===
+TIER 5 ADVERSARIAL E2E START (SEED=-743695870)
+VCD info: dumpfile C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\waves\tier5_adversarial_e2e.vcd opened for output.
+ Note : Cyclone IV E PLL was reset
+Time: 0  Instance: tier5_adversarial_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T5_ADV_01 (time=19146000)
+PASS: T5_ADV_02 (time=108258000)
+PASS: T5_ADV_03 (time=121136000)
+PASS: T5_ADV_04 (time=122006000)
+PASS: T5_ADV_05 (time=153100000)
+PASS: T5_ADV_06 (time=154000000)
+PASS: T5_ADV_07 (time=159520000)
+PASS: T5_ADV_08 (time=196800000)
+PASS: T5_ADV_09 (time=206403000)
+PASS: T5_ADV_10 (time=207346000)
+PASS: T5_ADV_11 (time=223190000)
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 223490000  Instance: tier5_adversarial_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T5_ADV_12 (time=239890000)
+ Note : Cyclone IV E PLL was reset
+Time: 239890000  Instance: tier5_adversarial_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 240190000  Instance: tier5_adversarial_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T5_ADV_13 (time=255450000)
+ Note : Cyclone IV E PLL was reset
+Time: 255450000  Instance: tier5_adversarial_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 255750000  Instance: tier5_adversarial_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+ Note : Cyclone IV E PLL was reset
+Time: 272420000  Instance: tier5_adversarial_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 272550000  Instance: tier5_adversarial_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T5_ADV_14 (time=279970000)
+------------------------------------------------------------
+Tier 5 Adversarial E2E Summary: 14/14 passed, 0 failed
+TEST PASSED
+C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e\tier5_adversarial_e2e.sv:1611: $finish called at 279970000 (1ps)
+=== SIM EXIT: 0 ===

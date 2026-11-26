@@ -1,0 +1,31 @@
+﻿=== COMPILE COMMAND: iverilog -g2012 -Wall -s tier4_workload_e2e -I C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e -Y .sv -Y .v -y C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\rtl -y C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\fpga\ip -l C:\altera_lite\24.1std\quartus\eda\sim_lib\altera_mf.v -o C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\logs\tier4_workload_e2e.vvp C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e\tier4_workload_e2e.sv ===
+=== COMPILE EXIT: 0 (Warnings: 0) ===
+=== SIM COMMAND: vvp C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\logs\tier4_workload_e2e.vvp +SEED=20261125 +WAVE +WAVEFILE=C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\waves\tier4_workload_e2e.vcd ===
+TIER 4 E2E START (SEED=-743695870)
+VCD info: dumpfile C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\waves\tier4_workload_e2e.vcd opened for output.
+ Note : Cyclone IV E PLL was reset
+Time: 0  Instance: tier4_workload_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T4_WL_01 (time=30281000)
+PASS: T4_WL_02 (time=75520000)
+PASS: T4_WL_03 (time=98250000)
+PASS: T4_WL_04 (time=107410000)
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 107710000  Instance: tier4_workload_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+INFO [T4_WL_05]: wr_hb_toggles=50 rd_hb_toggles=19 hex_changes=297
+PASS: T4_WL_05 (time=116150000)
+ Note : Cyclone IV E PLL was reset
+Time: 116150000  Instance: tier4_workload_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 116450000  Instance: tier4_workload_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T4_WL_06 (time=125750000)
+ Note : Cyclone IV E PLL was reset
+Time: 125750000  Instance: tier4_workload_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 126050000  Instance: tier4_workload_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T4_WL_07 (time=141150000)
+PASS: T4_WL_08 (time=242393000)
+------------------------------------------------------------
+Tier 4 Workload E2E Summary: 8/8 passed, 0 failed
+TEST PASSED
+C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e\tier4_workload_e2e.sv:618: $finish called at 242392500 (1ps)
+=== SIM EXIT: 0 ===

@@ -1,0 +1,98 @@
+﻿=== COMPILE COMMAND: iverilog -g2012 -Wall -s tier1_feature_e2e -I C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e -Y .sv -Y .v -y C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\rtl -y C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\fpga\ip -l C:\altera_lite\24.1std\quartus\eda\sim_lib\altera_mf.v -o C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\logs\tier1_feature_e2e.vvp C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e\tier1_feature_e2e.sv ===
+=== COMPILE EXIT: 0 (Warnings: 0) ===
+=== SIM COMMAND: vvp C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\logs\tier1_feature_e2e.vvp +SEED=20261125 +WAVE +WAVEFILE=C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\waves\tier1_feature_e2e.vcd ===
+TIER 1 E2E START (SEED=-743695870)
+VCD info: dumpfile C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\waves\tier1_feature_e2e.vcd opened for output.
+ Note : Cyclone IV E PLL was reset
+Time: 0  Instance: tier1_feature_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T1_F02_01 (time=30000)
+PASS: T1_F02_02 (time=130000)
+PASS: T1_F02_03 (time=550000)
+PASS: T1_F02_04 (time=700000)
+PASS: T1_F02_05 (time=1376000)
+PASS: T1_F03_01 (time=1416000)
+PASS: T1_F03_02 (time=1490000)
+PASS: T1_F03_03 (time=2160000)
+PASS: T1_F03_04 (time=3230000)
+PASS: T1_F03_05 (time=3460000)
+PASS: T1_F04_01 (time=4190000)
+PASS: T1_F04_02 (time=4320000)
+PASS: T1_F04_03 (time=4640000)
+PASS: T1_F04_04 (time=4710000)
+PASS: T1_F04_05 (time=5380000)
+PASS: T1_F05_01 (time=5521000)
+PASS: T1_F05_02 (time=6103000)
+PASS: T1_F05_03 (time=7035000)
+PASS: T1_F05_04 (time=9034000)
+PASS: T1_F05_05 (time=10075000)
+PASS: T1_F06_01 (time=10106000)
+PASS: T1_F06_02 (time=10166000)
+PASS: T1_F06_03 (time=10216000)
+PASS: T1_F06_04 (time=10508000)
+PASS: T1_F06_05 (time=11077000)
+PASS: T1_F07_01 (time=11750000)
+PASS: T1_F07_02 (time=11860000)
+PASS: T1_F07_03 (time=12190000)
+PASS: T1_F07_04 (time=12980000)
+PASS: T1_F07_05 (time=13630000)
+PASS: T1_F08_01 (time=13980000)
+PASS: T1_F08_02 (time=14358000)
+PASS: T1_F08_03 (time=14579000)
+PASS: T1_F08_04 (time=17343000)
+PASS: T1_F08_05 (time=18050000)
+PASS: T1_F09_01 (time=19130000)
+PASS: T1_F09_02 (time=19250000)
+PASS: T1_F09_03 (time=19370000)
+PASS: T1_F09_04 (time=19550000)
+PASS: T1_F09_05 (time=20010000)
+PASS: T1_F10_01 (time=20990000)
+PASS: T1_F10_02 (time=21650000)
+PASS: T1_F10_03 (time=23610000)
+PASS: T1_F10_04 (time=24970000)
+PASS: T1_F10_05 (time=26600000)
+PASS: T1_F11_01 (time=27270000)
+PASS: T1_F11_02 (time=27980000)
+PASS: T1_F11_03 (time=29130000)
+PASS: T1_F11_04 (time=31630000)
+PASS: T1_F11_05 (time=41730000)
+PASS: T1_F12_01 (time=55495000)
+PASS: T1_F12_02 (time=69224000)
+PASS: T1_F12_03 (time=77799000)
+PASS: T1_F12_04 (time=81166000)
+PASS: T1_F12_05 (time=86892000)
+PASS: T1_F13_01 (time=87590000)
+PASS: T1_F13_02 (time=88590000)
+PASS: T1_F13_03 (time=89950000)
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 90250000  Instance: tier1_feature_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T1_F13_04 (time=90910000)
+PASS: T1_F13_05 (time=98210000)
+PASS: T1_F14_01 (time=98580000)
+PASS: T1_F14_02 (time=98770000)
+PASS: T1_F14_03 (time=104686000)
+COVERAGE SUMMARY: full=10 empty=4 af=22 ae=16 sim_rw=1 wrap=1
+PASS: T1_F14_04 (time=105780000)
+PASS: T1_F14_05 (time=105780000)
+PASS: T1_F15_01 (time=105920000)
+PASS: T1_F15_02 (time=106010000)
+PASS: T1_F15_03 (time=106206000)
+PASS: T1_F15_04 (time=108846000)
+PASS: T1_F15_05 (time=108986000)
+ Note : Cyclone IV E PLL was reset
+Time: 108986000  Instance: tier1_feature_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 109270000  Instance: tier1_feature_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T1_F16_01 (time=109530000)
+PASS: T1_F16_02 (time=116930000)
+PASS: T1_F16_03 (time=117730000)
+PASS: T1_F16_04 (time=118930000)
+ Note : Cyclone IV E PLL was reset
+Time: 118930000  Instance: tier1_feature_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+ Note : Cyclone IV E PLL locked to incoming clock
+Time: 119230000  Instance: tier1_feature_e2e.u_top.u_pll.altpll_component.cycloneiii_pll.pll3
+PASS: T1_F16_05 (time=128670000)
+------------------------------------------------------------
+Tier 1 Feature E2E Summary: 75/75 passed, 0 failed
+TEST PASSED
+C:\Users\ADMIN\Documents\DSD\Topic7_FIFO_IP\testbench\e2e\tier1_feature_e2e.sv:1935: $finish called at 128670000 (1ps)
+=== SIM EXIT: 0 ===
