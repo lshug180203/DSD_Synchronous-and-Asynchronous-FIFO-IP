@@ -72,7 +72,9 @@ Topic7_FIFO_IP/
 │   ├── FPGA_IMPLEMENTATION_REPORT.md
 │   └── D5_Technical_Report.md
 ├── presentation/
-│   └── D6_Presentation.md                # 15-20 slide presentation + Q&A prep (D6)
+│   ├── Topic7_Synchronous_and_Asynchronous_FIFO_IP_Presentation.pptx # 18-slide Widescreen Presentation (D6)
+│   ├── D6_Presentation.pptx                                          # Presentation mirror
+│   └── generate_pptx.py                                              # Automated PPTX slide generator
 ├── README.md                             # This file
 ├── WORKSPACE_ANALYSIS.md                 # Phase 0 tooling & pin findings + M5B/M7 addendum
 ├── IMPLEMENTATION_PLAN.md                # Phased M1-M7 plan + closure status
@@ -162,5 +164,5 @@ vvp tb_top.vvp
 | **D3** | `reports/D3_Verification_Report.md`, `testbench/` | Verification Report, 4 Unit/Integ TBs, 5-tier E2E suite, `9` logs, `9` VCDs |
 | **D4** | `reports/FPGA_IMPLEMENTATION_REPORT.md`, `fpga/` | DE2-115 Quartus Prime Project, Pin Constraints, Fit/STA Reports & Hardware Plan |
 | **D5** | `reports/D5_Technical_Report.md` | Comprehensive Technical Report (12–20 pages equiv., verified results only) |
-| **D6** | `presentation/D6_Presentation.md` | Technical Presentation (`15–20` slides, ~15-min talk + ~5-min Q&A prep) |
+| **D6** | `presentation/Topic7_Synchronous_and_Asynchronous_FIFO_IP_Presentation.pptx`, `presentation/generate_pptx.py` | Technical Presentation (`18` slides, 16:9 widescreen, embedded waveform diagrams, ~15-min talk + speaker notes) |
 | **Closure** | `FINAL_CHECKLIST.md`, `FINAL_ENGINEERING_REVIEW.md` | Requirement/Guide checklist & end-to-end engineering sign-off |

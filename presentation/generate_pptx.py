@@ -5,7 +5,7 @@ DSD Midterm Project — Topic 7: Synchronous and Asynchronous FIFO IP (Terasic D
 
 Uses python-pptx + matplotlib to create native vector diagrams, formatted tables,
 KPI metric cards, high-DPI timing/verification charts, and full speaker notes
-matching presentation/D6_Presentation.md.
+for the 18-slide technical defense.
 """
 
 import io
@@ -52,6 +52,16 @@ WHITE       = RGBColor(0xFF, 0xFF, 0xFF)
 
 FONT_SANS = "Segoe UI"
 FONT_MONO = "Consolas"
+
+# ---------------------------------------------------------------------------
+# High-Resolution Waveform Artifact Paths
+# ---------------------------------------------------------------------------
+SCRIPT_DIR = Path(__file__).resolve().parent
+WAVE_DIR = SCRIPT_DIR.parent / "testbench" / "waves"
+WAVE_SYNC_FIFO  = WAVE_DIR / "tb_sync_fifo_waveform.png"
+WAVE_ASYNC_FIFO = WAVE_DIR / "tb_async_fifo_waveform.png"
+WAVE_APB_SLAVE  = WAVE_DIR / "tb_apb_fifo_slave_waveform.png"
+WAVE_TOP_MODULE = WAVE_DIR / "tb_top_waveform.png"
 
 
 # ---------------------------------------------------------------------------
@@ -842,36 +852,78 @@ def build_slide_4(prs: Presentation, total: int):
         "0:50 (Cum 3:05)", "R2 SYNC FIFO"
     )
 
-    c1 = add_card(slide, 0.45, 1.25, 6.05, 2.85, "Pointer & Storage Architecture", BLUE_ACCENT)
+    # Left column: Architecture & Flags
+    c1 = add_card(slide, 0.45, 1.25, 5.75, 2.70, "Pointer & Storage Architecture", BLUE_ACCENT)
     add_bullets(slide, c1, [
         ("Single Shared Clock (clk, rst_n):", "Memory array mem[0:FIFO_DEPTH-1] indexed by lower bits [ADDR_WIDTH-1:0]; MSB [ADDR_WIDTH] tracks wrap parity."),
         ("Modulo-FIFO_DEPTH Increment (A-05 / ISS-009):", "Wraps cleanly at FIFO_DEPTH - 1 rather than relying on binary overflow, supporting both power-of-2 and non-power-of-2 depths (verified for 8×16, 8×6, 8×10, 5×3, 24×255)."),
         ("1-Cycle Registered Read Latency:", "On read_accepted, dout <= mem[rd_addr]; holds its previous value when idle or empty (zero X-propagation)."),
-    ], font_size=10.5)
+    ], font_size=10.0, space_after=3)
 
-    c2 = add_card(slide, 6.75, 1.25, 6.13, 2.85, "Accepted Operations & Flag Equations", GREEN_PASS)
+    c2 = add_card(slide, 0.45, 4.05, 5.75, 2.95, "Accepted Operations & Flag Equations", GREEN_PASS)
     add_bullets(slide, c2, [
-        ("Write Accepted:", "write_accepted = wr_en && !full (blocks overflow writes)"),
-        ("Read Accepted:", "read_accepted  = rd_en && !empty (blocks underflow reads)"),
+        ("Write Accepted:", "write_accepted = wr_en && !full (blocks overflow writes)."),
+        ("Read Accepted:", "read_accepted  = rd_en && !empty (blocks underflow reads)."),
         ("Glitch-Free Flag Generation:", "Derived directly from registered occupancy[ADDR_WIDTH:0]:"),
-        ("full / empty:", "full = (occupancy == FIFO_DEPTH)  |  empty = (occupancy == 0)"),
-        ("almost_full / almost_empty:", "AF = (occupancy >= AF_THRESH)  |  AE = (occupancy <= AE_THRESH)"),
-    ], font_size=10.5)
+        ("full / empty:", "full = (occupancy == FIFO_DEPTH)  |  empty = (occupancy == 0)."),
+        ("almost_full / almost_empty:", "AF = (occupancy >= AF_THRESH)  |  AE = (occupancy <= AE_THRESH)."),
+        ("Simultaneous R/W Policy:", "Mid-fill preserves occupancy; empty blocks read (+1); full blocks write (-1)."),
+    ], font_size=9.6, space_after=2)
 
-    # Bottom table: Simultaneous Read/Write Policy
-    headers = ["Simultaneous Condition (wr_en=1, rd_en=1)", "write_accepted", "read_accepted", "Next Occupancy", "Architectural Behavior"]
+    # Right column: Waveform Card + Simultaneous R/W Behavior Table
+    card_right = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE,
+        Inches(6.35), Inches(1.25), Inches(6.53), Inches(5.75)
+    )
+    card_right.adjustments[0] = 0.02
+    card_right.fill.solid()
+    card_right.fill.fore_color.rgb = CARD_BG
+    card_right.line.color.rgb = BORDER_GRAY
+    card_right.line.width = Pt(1)
+
+    bar = slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(6.35), Inches(1.25), Inches(6.53), Inches(0.06)
+    )
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = BLUE_ACCENT
+    bar.line.fill.background()
+
+    tb = slide.shapes.add_textbox(Inches(6.50), Inches(1.35), Inches(6.23), Inches(0.32))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    r = p.add_run()
+    r.text = "Verified Timing & Bus Waveform (tb_sync_fifo.sv)"
+    r.font.name = FONT_SANS
+    r.font.size = Pt(12)
+    r.font.bold = True
+    r.font.color.rgb = NAVY_DARK
+    rb = p.add_run()
+    rb.text = "   •   1-Cycle Read Latency • Burst Write/Read"
+    rb.font.name = FONT_SANS
+    rb.font.size = Pt(8.8)
+    rb.font.bold = True
+    rb.font.color.rgb = BLUE_ACCENT
+
+    # Add waveform picture (width 6.20 in, height ~3.24 in)
+    pic = slide.shapes.add_picture(str(WAVE_SYNC_FIFO), Inches(6.51), Inches(1.70), width=Inches(6.20))
+    pic.line.color.rgb = RGBColor(0x33, 0x41, 0x55)
+    pic.line.width = Pt(0.75)
+
+    # Bottom Table: Simultaneous Read/Write Policy & Boundary Behavior
+    headers = ["Condition (wr_en, rd_en)", "wr_acc", "rd_acc", "Next Occ", "Waveform Verification"]
     rows = [
-        ["Mid-Fill (!full && !empty)", "1 (Accepted)", "1 (Accepted)", "occupancy (Unchanged)", "Writes new word to wr_addr, reads oldest word from rd_addr simultaneously"],
-        ["At Empty Boundary (empty == 1)", "1 (Accepted)", "0 (Blocked)", "occupancy + 1 (→ 1)", "Underflow read blocked; incoming write stored at wr_addr"],
-        ["At Full Boundary (full == 1)", "0 (Blocked)", "1 (Accepted)", "occupancy - 1 (→ DEPTH-1)", "Conservative overflow protection blocks write while draining 1 word"],
+        ["Burst Write (!full)", "1 (Accepted)", "0 (Idle)", "+1 (0→16)", "din latched on clk ↑; AF asserts at 12; Full at 16"],
+        ["Burst Read (!empty)", "0 (Idle)", "1 (Accepted)", "-1 (16→0)", "1-cycle dout latency; AE asserts at 4; Empty at 0"],
+        ["Simultaneous (!full && !empty)", "1 (Accepted)", "1 (Accepted)", "Unchanged", "Concurrent write & read maintain steady occupancy"],
     ]
     add_styled_table(
-        slide, 0.45, 4.30, 12.43, 2.60, headers, rows,
-        col_widths=[3.1, 1.45, 1.45, 2.2, 4.23], font_size=10.2
+        slide, 6.51, 5.08, 6.20, 1.80, headers, rows,
+        col_widths=[1.80, 0.95, 0.95, 0.85, 1.65], font_size=8.5
     )
 
     set_notes(slide, """[Slide 4 — Synchronous FIFO Microarchitecture (sync_fifo.sv) | 0:50 | Cumulative 3:05]
-Our synchronous FIFO uses an explicit occupancy counter and modulo-FIFO_DEPTH pointer wrap so it works cleanly for any depth >= 2, including non-power-of-2 depths like 6, 10, 3, and 255. Reads have a clean 1-cycle registered latency. Under simultaneous read and write, mid-fill operations preserve occupancy, empty blocks the read, and full enforces a conservative policy that blocks the incoming write while draining one word. All four flags derive combinationally from the registered occupancy counter for glitch-free consistency.""")
+Our synchronous FIFO uses an explicit occupancy counter and modulo-FIFO_DEPTH pointer wrap so it works cleanly for any depth >= 2, including non-power-of-2 depths like 6, 10, 3, and 255. The waveform on the right directly demonstrates our burst writes, the 1-cycle registered read latency on dout, occupancy tracking up to 16 and down to 0, and glitch-free assertion of full, almost_full, empty, and almost_empty. Under simultaneous read and write, mid-fill operations preserve occupancy, empty blocks the read, and full blocks the incoming write while draining one word.""")
 
 
 def build_slide_5(prs: Presentation, total: int):
@@ -885,39 +937,72 @@ def build_slide_5(prs: Presentation, total: int):
     )
 
     # Top visual CDC pipeline card
-    add_card(slide, 0.45, 1.25, 12.43, 2.15, "Dual-Clock Gray-Code Pointer Synchronization Pipeline", TEAL_ACCENT)
-    add_diagram_node(slide, 0.70, 1.85, 2.15, 0.72, "wr_bin_next (wr_clk)", "5-bit Binary Increment\nwr_bin + (wr_en & !full)", TEAL_LIGHT, TEAL_ACCENT, font_size=9.8)
-    add_arrow(slide, 2.90, 2.08, 0.35, 0.25, "right", TEAL_ACCENT)
-    add_diagram_node(slide, 3.30, 1.85, 2.25, 0.72, "wr_gray FF (wr_clk)", "Registered Source Gray\nb ^ (b >> 1) [1-bit step]", TEAL_LIGHT, TEAL_ACCENT, font_size=9.8)
-    add_arrow(slide, 5.60, 2.08, 0.40, 0.25, "right", RED_ACCENT, "CDC")
-    add_diagram_node(slide, 6.05, 1.85, 2.35, 0.72, "synchronizer.sv (2-FF)", "Clocked by rd_clk\nASYNC_REG / FORCED SYNC", AMBER_LIGHT, AMBER_WARN, font_size=9.8)
-    add_arrow(slide, 8.45, 2.08, 0.35, 0.25, "right", BLUE_ACCENT)
-    add_diagram_node(slide, 8.85, 1.85, 3.75, 0.72, "rd_clk Flag & Occupancy Logic", "empty = (rd_gray_next == wr_gray_sync)\nrd_occ = gray2bin(wr_gray_sync) - rd_bin_next", BLUE_LIGHT, BLUE_ACCENT, font_size=9.5)
+    add_card(slide, 0.45, 1.25, 12.43, 2.05, "Dual-Clock Gray-Code Pointer Synchronization Pipeline", TEAL_ACCENT)
+    add_diagram_node(slide, 0.70, 1.82, 2.15, 0.70, "wr_bin_next (wr_clk)", "5-bit Binary Increment\nwr_bin + (wr_en & !full)", TEAL_LIGHT, TEAL_ACCENT, font_size=9.5)
+    add_arrow(slide, 2.90, 2.04, 0.35, 0.25, "right", TEAL_ACCENT)
+    add_diagram_node(slide, 3.30, 1.82, 2.25, 0.70, "wr_gray FF (wr_clk)", "Registered Source Gray\nb ^ (b >> 1) [1-bit step]", TEAL_LIGHT, TEAL_ACCENT, font_size=9.5)
+    add_arrow(slide, 5.60, 2.04, 0.40, 0.25, "right", RED_ACCENT, "CDC")
+    add_diagram_node(slide, 6.05, 1.82, 2.35, 0.70, "synchronizer.sv (2-FF)", "Clocked by rd_clk\nASYNC_REG / FORCED SYNC", AMBER_LIGHT, AMBER_WARN, font_size=9.5)
+    add_arrow(slide, 8.45, 2.04, 0.35, 0.25, "right", BLUE_ACCENT)
+    add_diagram_node(slide, 8.85, 1.82, 3.75, 0.70, "rd_clk Flag & Occupancy Logic", "empty = (rd_gray_next == wr_gray_sync)\nrd_occ = gray2bin(wr_gray_sync) - rd_bin_next", BLUE_LIGHT, BLUE_ACCENT, font_size=9.2)
 
-    # Bottom 3 cards
-    c1 = add_card(slide, 0.45, 3.55, 3.95, 3.40, "1. Why Binary Fails & Gray Succeeds", RED_ACCENT)
+    # Bottom Left: Two cards
+    c1 = add_card(slide, 0.45, 3.42, 6.30, 1.72, "1. Binary Tearing vs. Single-Bit Gray Invariant", RED_ACCENT)
     add_bullets(slide, c1, [
         ("Binary Pointer Tearing:", "Multi-bit rollover (01111 → 10000) flips 5 bits at once; routing skew causes destination FFs to capture bogus intermediate addresses."),
         ("Single-Bit Gray Invariant:", "G(b) = b ^ (b >> 1) changes at most 1 bit per increment (requires power-of-2 DEPTH >= 4)."),
-        ("Zero Combinational Glitches:", "wr_gray and rd_gray are registered in source FFs before crossing into 2-FF synchronizers."),
-    ], font_size=10.0)
+        ("Registered Gray FFs:", "wr_gray & rd_gray are registered before crossing into 2-FF synchronizers (0 glitches)."),
+    ], font_size=9.8, space_after=3)
 
-    c2 = add_card(slide, 4.65, 3.55, 4.00, 3.40, "2. Cummings Full/Empty & M9K RAM", BLUE_ACCENT)
+    c2 = add_card(slide, 0.45, 5.25, 6.30, 1.75, "2. Cummings Flags & Isolated Occupancies", GREEN_PASS)
     add_bullets(slide, c2, [
-        ("Write-Domain Full (wr_clk):", "Top 2 Gray bits inverted, lower [ADDR_WIDTH-2:0] equal:\nwr_gray_next == {~rd_gray_sync[A:A-1], rd_gray_sync[A-2:0]}"),
-        ("Read-Domain Empty (rd_clk):", "rd_gray_next == wr_gray_sync"),
-        ("Cyclone IV E M9K Inference:", "Unreset storage array infers 1 native altsyncram M9K block (128 bits, simple dual-port)."),
-    ], font_size=10.0)
+        ("Cummings Full/Empty:", "Full: wr_gray_next == {~rd_gray_sync[A:A-1], rd_gray_sync[A-2:0]}  |  Empty: rd_gray_next == wr_gray_sync."),
+        ("Domain-Isolated Occupancies:", "wr_occ updates in wr_clk; rd_occ updates in rd_clk; never shared across clocks."),
+        ("Fail-Safe CDC Pessimism:", "2-FF lag ensures rd_occupancy ≤ true_occupancy ≤ wr_occupancy (overflow/underflow safe)."),
+    ], font_size=9.8, space_after=3)
 
-    c3 = add_card(slide, 8.90, 3.55, 3.98, 3.40, "3. Domain-Isolated Occupancies", GREEN_PASS)
-    add_bullets(slide, c3, [
-        ("Never Shared Across Clocks:", "wr_occupancy updates exclusively in wr_clk; rd_occupancy updates exclusively in rd_clk."),
-        ("Fundamental CDC Invariant:", "Because 2-FF syncs lag by 2–3 cycles:\nrd_occupancy ≤ true_occupancy ≤ wr_occupancy"),
-        ("Fail-Safe Pessimism:", "wr_occ is an upper bound (prevents overflow); rd_occ is a lower bound (prevents underflow)."),
-    ], font_size=10.0)
+    # Bottom Right: Dual-Clock Simulation Waveform
+    card_right = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE,
+        Inches(6.90), Inches(3.42), Inches(5.98), Inches(3.58)
+    )
+    card_right.adjustments[0] = 0.02
+    card_right.fill.solid()
+    card_right.fill.fore_color.rgb = CARD_BG
+    card_right.line.color.rgb = BORDER_GRAY
+    card_right.line.width = Pt(1)
+
+    bar = slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(6.90), Inches(3.42), Inches(5.98), Inches(0.06)
+    )
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = TEAL_ACCENT
+    bar.line.fill.background()
+
+    tb = slide.shapes.add_textbox(Inches(7.05), Inches(3.50), Inches(5.68), Inches(0.32))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    r = p.add_run()
+    r.text = "Dual-Clock Simulation Waveform (tb_async_fifo.sv)"
+    r.font.name = FONT_SANS
+    r.font.size = Pt(11)
+    r.font.bold = True
+    r.font.color.rgb = NAVY_DARK
+    rb = p.add_run()
+    rb.text = "   •   wr_clk (100M) vs rd_clk (37M)"
+    rb.font.name = FONT_SANS
+    rb.font.size = Pt(8.5)
+    rb.font.bold = True
+    rb.font.color.rgb = TEAL_ACCENT
+
+    # Waveform image: width = 5.20 in, height = 3.13 in (aspect ratio 1.66)
+    pic = slide.shapes.add_picture(str(WAVE_ASYNC_FIFO), Inches(7.29), Inches(3.82), width=Inches(5.20))
+    pic.line.color.rgb = RGBColor(0x33, 0x41, 0x55)
+    pic.line.width = Pt(0.75)
 
     set_notes(slide, """[Slide 5 — Asynchronous FIFO & Gray-Code CDC (async_fifo.sv) | 1:15 | Cumulative 4:20]
-In async_fifo, passing binary pointers across unrelated clocks fails when multiple bits switch at once under routing skew. Instead, we register Gray-coded pointers in their source clock domains before crossing through two 2-FF synchronizers protected with Quartus synchronization attributes. Requiring power-of-2 depth >= 4 guarantees single-bit Gray wrap-around. Because a single counter cannot be clocked by two domains, wr_occupancy and rd_occupancy are computed locally from synchronized remote pointers. Since 2-FF syncs lag by 2 to 3 cycles, wr_occupancy is a conservative upper bound and rd_occupancy is a conservative lower bound—preventing both overflow and underflow.""")
+In async_fifo, passing binary pointers across unrelated clocks fails when multiple bits switch at once under routing skew. Instead, we register Gray-coded pointers in their source clock domains before crossing through two 2-FF synchronizers protected with Quartus synchronization attributes. The waveform on the right proves dual-clock operation with wr_clk at 100 MHz and rd_clk at 37 MHz, showing tear-free Gray-code pointer CDC, single-bit increments, and independent wr_occupancy / rd_occupancy counters that guarantee safety against both overflow and underflow.""")
 
 
 def build_slide_6(prs: Presentation, total: int):
@@ -968,52 +1053,97 @@ def build_slide_7(prs: Presentation, total: int):
     )
 
     # Top Handshake Visual Flow
-    add_card(slide, 0.45, 1.25, 12.43, 2.40, "Autonomous 4-Phase Toggle-Handshake Snapshot Bridge (wr_clk / rd_clk → PCLK)", PURPLE_ACC)
+    add_card(slide, 0.45, 1.25, 12.43, 2.15, "Autonomous 4-Phase Toggle-Handshake Snapshot Bridge (wr_clk / rd_clk → PCLK)", PURPLE_ACC)
 
     add_diagram_node(
-        slide, 0.75, 1.85, 3.55, 1.55,
+        slide, 0.75, 1.78, 3.55, 1.45,
         "Source Domain (wr_clk / rd_clk)",
         "Reset: ack_tgl_src <= 1'b0\nrd_snap_hold <= {empty=1, ae=1, 0}\n\nWhen (req_synced != ack_tgl_src):\n1. Atomically latch *_snap_hold\n2. ack_tgl_src <= req_synced",
-        TEAL_LIGHT, TEAL_ACCENT, font_size=9.8
+        TEAL_LIGHT, TEAL_ACCENT, font_size=9.2
     )
-    add_arrow(slide, 4.45, 2.25, 1.25, 0.30, "right", BLUE_ACCENT, "2-FF ack_sync")
+    add_arrow(slide, 4.45, 2.12, 1.25, 0.28, "right", BLUE_ACCENT, "2-FF ack_sync")
     add_diagram_node(
-        slide, 4.45, 2.65, 1.25, 0.45,
-        "Stable Hold Bus", "*_snap_hold", AMBER_LIGHT, AMBER_WARN, font_size=8.5
+        slide, 4.45, 2.48, 1.25, 0.42,
+        "Stable Hold Bus", "*_snap_hold", AMBER_LIGHT, AMBER_WARN, font_size=8.2
     )
-    add_arrow(slide, 4.45, 3.15, 1.25, 0.30, "left", PURPLE_ACC, "2-FF req_sync")
+    add_arrow(slide, 4.45, 2.98, 1.25, 0.28, "left", PURPLE_ACC, "2-FF req_sync")
 
     add_diagram_node(
-        slide, 5.85, 1.85, 3.70, 1.55,
+        slide, 5.85, 1.78, 3.70, 1.45,
         "PCLK Domain (apb_fifo_slave)",
         "Reset: req_tgl_pclk <= 1'b1 (Guard!)\nrd_shadow <= {empty=1, ae=1, 0}\n\nWhen (req_tgl_pclk == ack_synced):\n3. Latch *_snap_hold → *_shadow\n4. req_tgl_pclk <= ~req_tgl_pclk",
-        PURPLE_LIGHT, PURPLE_ACC, font_size=9.8
+        PURPLE_LIGHT, PURPLE_ACC, font_size=9.2
     )
-    add_arrow(slide, 9.65, 2.48, 0.40, 0.28, "right", GREEN_PASS)
+    add_arrow(slide, 9.65, 2.35, 0.40, 0.25, "right", GREEN_PASS)
     add_diagram_node(
-        slide, 10.15, 1.85, 2.45, 1.55,
+        slide, 10.15, 1.78, 2.45, 1.45,
         "APB4 Read Mux",
         "Zero-Wait-State\nPREADY = 1'b1\n\nCoherent flags,\ncounts & 32-bit\nERROR_COUNT",
-        GREEN_LIGHT, GREEN_PASS, font_size=9.8
+        GREEN_LIGHT, GREEN_PASS, font_size=9.2
     )
 
-    # Bottom Two Cards
-    c1 = add_card(slide, 0.45, 3.85, 6.05, 3.10, "Why Toggle-Handshake Instead of Direct Sampling?", BLUE_ACCENT)
+    # Bottom Left: Architecture Card
+    c1 = add_card(slide, 0.45, 3.52, 5.85, 3.53, "Why Toggle-Handshake & Cycle-1 0xA Fix (ISS-008)", PURPLE_ACC)
     add_bullets(slide, c1, [
-        ("Prevents Multi-Bit Bus Tearing:", "Directly sampling multi-bit binary counters (wr_occupancy, rd_occupancy, 32-bit error_count) across unrelated clocks causes bit skew and corrupt reads."),
-        ("Guarantees Flag-to-Count Coherence:", "Each source domain packs its flags and counters into one holding register (*_snap_hold) on a single clock edge while the handshake is frozen."),
-        ("Non-Blocking to APB Bus:", "APB reads sample the latest completed PCLK shadow snapshot immediately (PREADY=1)."),
-    ], font_size=10.2)
+        ("Atomic Multi-Bit Snapshots:", "Directly sampling multi-bit binary counters across unrelated clocks causes bit skew; toggle-handshake freezes hold bus (*_snap_hold) atomically."),
+        ("The Cycle-1 0xA Hazard:", "If req_tgl_pclk and ack_tgl_src both reset to 0, then on Cycle 1 after reset release, req == ack_synced (0 == 0) is immediately true!"),
+        ("Clobber Consequence:", "PCLK latches *_snap_hold before the source clock completes a handshake—corrupting ASYNC_STATUS from 0xA (empty+AE) to 0x0 if rd_clk is slow or in reset."),
+        ("Three-Layer Fix:", "1) Asymmetric reset (req_tgl_pclk=1, ack_tgl_src=0), 2) Empty-initialized rd_snap_hold, 3) Co-Reset rule (Probe 3 & APB-TC07 verified)."),
+        ("Zero-Wait-State PREADY=1:", "APB reads sample PCLK-local shadow registers immediately; no bus deadlocks if source clocks stop."),
+    ], font_size=9.8, space_after=3)
 
-    c2 = add_card(slide, 6.75, 3.85, 6.13, 3.10, "The Subtle Cycle-1 0xA Bug We Solved (ISS-008)", AMBER_WARN)
-    add_bullets(slide, c2, [
-        ("The Hazard:", "If req_tgl_pclk and ack_tgl_src both reset to 0, then on Cycle 1 after PRESETn release, req == ack_synced (0 == 0) is immediately true!"),
-        ("Consequence Without Fix:", "PCLK latches *_snap_hold before the source clock completes a handshake—clobbering ASYNC_STATUS from 0xA (empty+AE) to 0x0 if rd_clk is slow or held in reset."),
-        ("Three-Layer Fix Verified in Probe 3 & APB-TC07:", "1) Asymmetric reset (req_tgl_pclk=1, ack_tgl_src=0), 2) Empty-initialized rd_snap_hold, 3) Co-Reset Rule."),
-    ], font_size=10.2)
+    # Bottom Right: APB4 Simulation Waveform Card
+    card_right = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE,
+        Inches(6.45), Inches(3.52), Inches(6.43), Inches(3.53)
+    )
+    card_right.adjustments[0] = 0.02
+    card_right.fill.solid()
+    card_right.fill.fore_color.rgb = CARD_BG
+    card_right.line.color.rgb = BORDER_GRAY
+    card_right.line.width = Pt(1)
+
+    bar = slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(6.45), Inches(3.52), Inches(6.43), Inches(0.06)
+    )
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = PURPLE_ACC
+    bar.line.fill.background()
+
+    tb = slide.shapes.add_textbox(Inches(6.60), Inches(3.60), Inches(6.13), Inches(0.32))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    r = p.add_run()
+    r.text = "APB4 Protocol Timing Waveform (tb_apb_fifo_slave.sv)"
+    r.font.name = FONT_SANS
+    r.font.size = Pt(11)
+    r.font.bold = True
+    r.font.color.rgb = NAVY_DARK
+    rb = p.add_run()
+    rb.text = "   •   Zero-Wait-State PREADY • PSLVERR Check"
+    rb.font.name = FONT_SANS
+    rb.font.size = Pt(8.5)
+    rb.font.bold = True
+    rb.font.color.rgb = PURPLE_ACC
+
+    # Waveform image: width = 6.13 in, height = 6.13 / 2.26 = 2.71 in
+    pic = slide.shapes.add_picture(str(WAVE_APB_SLAVE), Inches(6.60), Inches(3.92), width=Inches(6.13))
+    pic.line.color.rgb = RGBColor(0x33, 0x41, 0x55)
+    pic.line.width = Pt(0.75)
+
+    tb_c = slide.shapes.add_textbox(Inches(6.60), Inches(6.68), Inches(6.13), Inches(0.30))
+    tf_c = tb_c.text_frame
+    tf_c.word_wrap = True
+    pc = tf_c.paragraphs[0]
+    rc = pc.add_run()
+    rc.text = "Waveform verifies standard 2-cycle APB4 transfers (SETUP → ACCESS), zero-wait-state reads (0x0701_1008, 0x0000_000A), CONTROL write, and PSLVERR on unaligned/RO violations."
+    rc.font.name = FONT_SANS
+    rc.font.size = Pt(8.5)
+    rc.font.color.rgb = TEXT_MUTED
 
     set_notes(slide, """[Slide 7 — Safe APB CDC: 4-Phase Toggle-Handshake & Cycle-1 0xA Fix | 1:00 | Cumulative 6:10]
-A key architectural challenge is reading multi-bit asynchronous counters and a 32-bit error count over APB without data tearing. Two autonomous 4-phase toggle-handshake bridges continuously capture coherent snapshots from wr_clk and rd_clk into PCLK shadow registers. Crucially, we solved a subtle Cycle-1 clobber hazard: if req and ack both reset to 0, PCLK immediately latches a stale or zeroed holding register on Cycle 1, overwriting ASYNC_STATUS from 0xA to 0x0 if rd_clk is stopped or in reset. Resetting req to 1 against ack=0 forces PCLK to wait for a real source handshake, preserving 0xA under all clock conditions.""")
+A key architectural challenge is reading multi-bit asynchronous counters and a 32-bit error count over APB without data tearing. Two autonomous 4-phase toggle-handshake bridges continuously capture coherent snapshots from wr_clk and rd_clk into PCLK shadow registers. Crucially, we solved a subtle Cycle-1 clobber hazard: if req and ack both reset to 0, PCLK immediately latches a stale or zeroed holding register on Cycle 1, overwriting ASYNC_STATUS from 0xA to 0x0 if rd_clk is stopped or in reset. Resetting req to 1 against ack=0 forces PCLK to wait for a real source handshake, preserving 0xA under all clock conditions. The waveform on the right verifies standard 2-cycle APB4 transfers, PREADY=1 zero wait states, and PSLVERR generation.""")
 
 
 def build_slide_8(prs: Presentation, total: int):
@@ -1026,41 +1156,72 @@ def build_slide_8(prs: Presentation, total: int):
         "0:50 (Cum 7:00)", "R5 DE2-115 DEMO RTL"
     )
 
-    c1 = add_card(slide, 0.45, 1.25, 3.95, 3.05, "pattern_generator.sv (wr_clk)", TEAL_ACCENT)
+    # Left Column: RTL Modules & Controls
+    c1 = add_card(slide, 0.45, 1.25, 6.15, 2.50, "pattern_generator & data_checker FSMs", TEAL_ACCENT)
     add_bullets(slide, c1, [
-        ("PG_IDLE / PG_RUN FSM:", "Starts clean sequence from 0 (Counter) or 8'hA5 (LFSR) upon enable."),
-        ("Dual Deterministic Modes:", "mode=0: binary counter (+1).\nmode=1: Fibonacci LFSR-8 (x⁸+x⁶+x⁵+x⁴+1, period 255), replicated/sliced for DATA_WIDTH != 8."),
-        ("Backpressure Invariant:", "wr_en = enable && !full; freezes din and wr_count when full=1."),
-    ], font_size=10.0)
-
-    c2 = add_card(slide, 4.65, 1.25, 4.00, 3.05, "data_checker.sv (rd_clk)", BLUE_ACCENT)
-    add_bullets(slide, c2, [
-        ("Auto-Drain Read Enable:", "Combinational rd_en = enable && !empty."),
-        ("Stall-Safe Pipeline (rd_valid_d1):", "Tracks accepted reads across 1-cycle dout latency; compares in-flight data even if enable drops mid-flight (T2_F15_04)."),
+        ("pattern_generator.sv (wr_clk):", "PG_IDLE / PG_RUN FSM; binary counter (+1) or Fibonacci LFSR-8 (x⁸+x⁶+x⁵+x⁴+1, period 255); freezes din & wr_count on full=1 (backpressure invariant)."),
+        ("data_checker.sv (rd_clk):", "Auto-drain rd_en = enable && !empty; rd_valid_d1 pipeline stage compensates for 1-cycle dout latency (retires in-flight words even if SW[0] drops mid-cycle)."),
         ("Pass/Fail Telemetry:", "32-bit error_count, sticky test_fail, and test_pass (rd_count >= 256 && error_count == 0)."),
-    ], font_size=10.0)
+    ], font_size=9.8, space_after=3)
 
-    c3 = add_card(slide, 8.90, 1.25, 3.98, 3.05, "top_module.sv Controls", PURPLE_ACC)
-    add_bullets(slide, c3, [
-        ("Push-Buttons (Active-Low):", "KEY[0]: Global system reset (& pll_locked)\nKEY[1]: Soft-clear / restart test\nKEY[3]: Freeze HEX7..HEX0 (LEDs stay live)\nKEY[2]: Reserved no-op"),
-        ("Slide Switches:", "SW[0]: Test enable\nSW[1]: Pattern mode (0=Counter, 1=LFSR)\nSW[2]: Read-stall (forces FIFO Full)\nSW[3]: Write-throttle ÷32 (forces Empty)"),
-    ], font_size=9.8)
+    c2 = add_card(slide, 0.45, 3.85, 6.15, 3.20, "DE2-115 Board Controls & Indicator Mapping", PURPLE_ACC)
+    add_bullets(slide, c2, [
+        ("Interactive Push-Buttons (Active-Low):", "KEY[0]: Global Reset (& pll_locked)  |  KEY[1]: Soft-clear / restart test  |  KEY[3]: Freeze HEX displays (LEDs live)  |  KEY[2]: Reserved no-op"),
+        ("Slide Switches:", "SW[0]: Enable  |  SW[1]: Mode (0=Counter, 1=LFSR)  |  SW[2]: Stall Read (forces Full)  |  SW[3]: Throttle Write ÷32 (forces Empty)"),
+        ("Red LEDs LEDR[17:0]:", "LEDR[7:0] = flags (full, empty, AF, AE, run, err, PASS, FAIL)  |  LEDR[17:8] = dual 5-bit occupancy bars (wr_occ & rd_occ)"),
+        ("Green LEDs & 7-Segment Displays:", "LEDG[8:0] = pll_locked, test_pass, heartbeats  |  HEX7:0 = rd_count[7:0], rd_occ, wr_occ, error_count[7:0]"),
+    ], font_size=9.8, space_after=3)
 
-    # Bottom Table: LED & 7-Segment Display Map
-    headers = ["DE2-115 Indicator Group", "Signal / Digits", "Hardware Demonstration Assignment"]
-    rows = [
-        ["Red LEDs LEDR[7:0]", "Core FIFO & Checker Flags", "LEDR[0]=full, [1]=empty, [2]=almost_full, [3]=almost_empty, [4]=running, [5]=err_det, [6]=PASS, [7]=FAIL"],
-        ["Red LEDs LEDR[17:8]", "Live Occupancy Bars", "LEDR[12:8] = wr_occupancy[4:0] (0..16)   |   LEDR[17:13] = rd_occupancy[4:0] (0..16)"],
-        ["Green LEDs LEDG[8:0]", "PLL & Domain Heartbeats", "LEDG[0]=pll_locked, [1]=test_pass, [2]=running, [3]=wr_clk heartbeat, [4]=rd_clk heartbeat ([8:5]=0)"],
-        ["7-Segment HEX7 .. HEX0", "4 Byte Pairs (Active-Low)", "HEX7:6 = rd_count[7:0]  |  HEX5:4 = rd_occ  |  HEX3:2 = wr_occ  |  HEX1:0 = error_count[7:0]"],
-    ]
-    add_styled_table(
-        slide, 0.45, 4.45, 12.43, 2.50, headers, rows,
-        col_widths=[2.6, 2.4, 7.43], font_size=9.8
+    # Right Column: DE2-115 Top Integration Waveform Card
+    card_right = slide.shapes.add_shape(
+        MSO_SHAPE.ROUNDED_RECTANGLE,
+        Inches(6.75), Inches(1.25), Inches(6.13), Inches(5.80)
     )
+    card_right.adjustments[0] = 0.02
+    card_right.fill.solid()
+    card_right.fill.fore_color.rgb = CARD_BG
+    card_right.line.color.rgb = BORDER_GRAY
+    card_right.line.width = Pt(1)
+
+    bar = slide.shapes.add_shape(
+        MSO_SHAPE.RECTANGLE, Inches(6.75), Inches(1.25), Inches(6.13), Inches(0.06)
+    )
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = BLUE_ACCENT
+    bar.line.fill.background()
+
+    tb = slide.shapes.add_textbox(Inches(6.90), Inches(1.35), Inches(5.83), Inches(0.32))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    r = p.add_run()
+    r.text = "DE2-115 Top Integration Waveform (tb_top.sv)"
+    r.font.name = FONT_SANS
+    r.font.size = Pt(12)
+    r.font.bold = True
+    r.font.color.rgb = NAVY_DARK
+    rb = p.add_run()
+    rb.text = "   •   Complete Hardware Chain"
+    rb.font.name = FONT_SANS
+    rb.font.size = Pt(8.8)
+    rb.font.bold = True
+    rb.font.color.rgb = BLUE_ACCENT
+
+    # Waveform picture: width = 5.80 in, height = 5.80 / 1.56 = 3.72 in
+    pic = slide.shapes.add_picture(str(WAVE_TOP_MODULE), Inches(6.91), Inches(1.70), width=Inches(5.80))
+    pic.line.color.rgb = RGBColor(0x33, 0x41, 0x55)
+    pic.line.width = Pt(0.75)
+
+    # Summary box below image
+    c_sub = add_card(slide, 6.91, 5.50, 5.80, 1.45, None, BLUE_ACCENT, CARD_ALT)
+    add_bullets(slide, c_sub, [
+        ("ALTPLL Lock Assertion:", "pll_locked asserts after 6 cycles of CLOCK_50, releasing reset synchronizers cleanly."),
+        ("Dual-Clock Dataflow:", "pattern_generator drives pg_wr_en & pg_din on 100 MHz wr_clk; data_checker verifies via dc_rd_en on 37.037 MHz rd_clk."),
+        ("Live Board Bus Activity:", "Waveform proves dynamic transitions of LEDR flags, LEDG heartbeats, and HEX6/HEX0 segment buses with 0 errors."),
+    ], font_size=9.0, space_after=2)
 
     set_notes(slide, """[Slide 8 — DE2-115 Hardware Demo Chain (pattern_generator, data_checker, top_module) | 0:50 | Cumulative 7:00]
-On the DE2-115 demo pipeline, pattern_generator produces either an incrementing counter or an 8'hA5-seeded Fibonacci LFSR, holding its state cleanly whenever full is high. On the read side, data_checker compensates for async_fifo's 1-cycle registered dout using rd_valid_d1, which retires in-flight words even if SW[0] deasserts mid-cycle. top_module maps interactive switches and keys so users can stall reads with SW[2] to demonstrate full, throttle writes with SW[3] to demonstrate empty, freeze 7-segment digits with KEY[3] while LEDs update live, and soft-clear with KEY[1].""")
+On the DE2-115 demo pipeline, pattern_generator produces either an incrementing counter or an 8'hA5-seeded Fibonacci LFSR, holding its state cleanly whenever full is high. On the read side, data_checker compensates for async_fifo's 1-cycle registered dout using rd_valid_d1, which retires in-flight words even if SW[0] deasserts mid-cycle. The waveform on the right demonstrates the entire hardware chain running together: ALTPLL locking after 6 cycles, pattern transfers across 100 MHz and 37 MHz domains, and real-time updates of LEDR, LEDG, and 7-segment hex buses with 0 errors.""")
 
 
 def build_slide_9(prs: Presentation, total: int):
