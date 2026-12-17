@@ -3,7 +3,7 @@
 **Course:** Digital System Design (DSD) — Midterm Project (Topic 7)  
 **Target FPGA Board:** Terasic DE2-115 (`Cyclone IV E`, device `EP4CE115F29C7`)  
 **Primary Tools:** Icarus Verilog `12.0` (`-g2012 -Wall`), Intel Quartus Prime `24.1std.0 Build 1077 Lite Edition`  
-**Status:** M1–M7 Complete (`4/4` Unit/Integration TBs + `190/190` E2E PASS; Quartus Fit/STA `timing_met=true`; `.sof` & JTAG Hardware Unverified — see [Hardware & Bitstream Caveats](#6-verified-kpis--hardware-caveats))
+**Status:** M1–M7 & Hardware Bring-Up Complete (`4/4` Unit/Integration TBs + `190/190` E2E PASS; Quartus Fit/ASM/STA `timing_met=true`, `.sof` assembled; **7 DE2-115 hardware scenarios verified on physical board** — see [Verified Results](#6-verified-kpis--hardware-verification))
 
 ---
 
@@ -49,7 +49,7 @@ Topic7_FIFO_IP/
 │   ├── topic7_fifo_de2_115.sdc           # Targeted TimeQuest CDC & I/O constraints
 │   ├── constraints/DE2_115.qsf_assignments.tcl  # 106 per-pin CSV-matched assignments
 │   ├── ip/altpll_fifo.{v,qip,_bb.v,.ppf} # qmegawiz ALTPLL (50 -> 100.0 + 37.037 MHz)
-│   └── output_files/                     # .map/.fit/.sta.{rpt,summary}, .pin (no .sof)
+│   └── output_files/                     # .map/.fit/.asm/.sta.{rpt,summary}, .pin, .sof (0x005A11BF)
 ├── testbench/                            # Self-Checking Verification Suite (D3)
 │   ├── tb_sync_fifo.sv                   # Unit TB (4 configs, TC01-12 + 17,536 random txns)
 │   ├── tb_async_fifo.sv                  # Unit TB (4 clock profiles, 40,130 writes)
@@ -136,7 +136,7 @@ vvp tb_top.vvp
 
 ---
 
-## 6. Verified KPIs & Hardware Caveats
+## 6. Verified KPIs & Hardware Verification
 
 ### Verified Results
 - **Simulation (`4/4` Unit/Integration TBs + `190/190` E2E Tiers 1–5, `0` warnings, `0` errors):**
@@ -145,13 +145,12 @@ vvp tb_top.vvp
   - `tb_apb_fifo_slave`: `20/20` cov bins, `17,352` FIFO + `4,250` APB4 txns (`CFG0`+`CFG1`), 6/6 Challenger probes, Questa `vlog -sv +define+SVA` / `-lint` clean.
   - `tb_top`: `12/12` cov bins, `6`-cycle PLL lock, `2,118` checked Counter+LFSR words (`wr=2,180`, `rd=2,165`, `q_rem=0`).
   - `testbench/e2e/`: `75 + 75 + 18 + 8 + 14 = 190/190 PASS`, `661` `E2E_CHECK`s, `66` `assert()`s, `0` warnings, `9` fresh logs & `9` fresh VCDs, `0` `.vvp` leftovers, Whole-Project Forensic Auditor `CLEAN`.
-- **Quartus Prime `24.1std.0` (`EP4CE115F29C7`):**
+- **Quartus Prime `24.1std.0` Full Compilation (`EP4CE115F29C7`):**
   - **Utilization:** `389 / 114,480 (<1%)` LEs (`420` map), `279` combinational functions, `318` registers, `106 / 529 (20%)` pins (`0` CSV mismatches), `128` memory bits (`1 / 432` M9K at `M9K_X78_Y23_N0`), `1 / 4 (25%)` PLLs (`PLL_1`), `0` errors, `0` critical warnings.
+  - **Bitstream (`quartus_asm` / `.sof`):** Full Quartus compilation flow succeeded (`0` errors, `27 s` elapsed), generating `fpga/output_files/topic7_fifo_de2_115.sof` (`3,541,772` bytes, JTAG usercode/checksum `0x005A11BF`).
   - **TimeQuest STA (`timing_met=true`):** Worst setup slack `5.202 ns` (`Slow 1200mV 85C`), worst hold slack `0.164 ns` (`Fast 1200mV 0C`), all `TNS = 0.000 ns`, Fmax `222.87 MHz` (`wr_clk` 100 MHz) / `206.78 MHz` (`rd_clk` 37.037 MHz) / `311.14 MHz` (`CLOCK_50`, restricted `250.0 MHz`), `0` unconstrained paths, `20` synchronizer chains (`MTBF = 1e+09 years`).
-
-### Unverified Without Hardware / Disabled MCP Tools
-- **`.sof` Bitstream (`topic7_fifo_de2_115.sof`):** **NOT GENERATED** — `quartus_compile` (and `quartus_device_check`, `quartus_ip_check`, `quartus_project_create`, `quartus_program`) are disabled in the `quartus-fpga-assistant` MCP server config (`"parameters": null`), and `AGENTS.md` Rule 1 forbids invoking shell `quartus_asm`.
-- **Physical DE2-115 Board & JTAG:** **UNVERIFIED WITHOUT HARDWARE** — `jtagconfig.exe` returned `No JTAG hardware available` (exit code `4`), and `quartus_program` was not executed (`AGENTS.md` Rule 2). See `reports/FPGA_IMPLEMENTATION_REPORT.md` for the programming plan once hardware is attached.
+- **Physical Terasic DE2-115 Hardware Verification (`7 / 7` Scenarios Verified on Silicon):**
+  - Programmed onto physical DE2-115 (`EP4CE115F29C7`) via USB-Blaster and verified across all `7` demonstration scenarios (`../demo/kịch bản 1..7`): idle empty state (`LEDR[1,3]=1`, `LEDG[0,3,4]=1`), continuous Counter streaming (`LEDR[6]=1 PASS`, `HEX1:0=00`), `KEY[3]` HEX freeze (`55`/`04`/`E0`), `SW[1]=1` LFSR streaming (`LEDR[6]=1 PASS`, `HEX1:0=00`), `SW[2]=1` read-stall (`HEX7:6=A7`, `HEX5:4=10`, `HEX3:2=10`, `LEDR[0]=1 full`), `SW[3]=1` write-throttle (`LEDR[1]=1 empty`, `HEX5:4=00`, `HEX3:2=00`), and mid-run `SW[1]` fault injection (`LEDR[5,7]=1`, `HEX1:0=59`) with `KEY[1]` soft-clear recovery (`HEX1:0=00`). *(Optional SignalTap II on-chip logic analyzer capture was not performed.)*
 
 ---
 
@@ -163,6 +162,6 @@ vvp tb_top.vvp
 | **D2** | `rtl/*.sv` | Complete original synthesizable RTL (`7` modules) |
 | **D3** | `reports/D3_Verification_Report.md`, `testbench/` | Verification Report, 4 Unit/Integ TBs, 5-tier E2E suite, `9` logs, `9` VCDs |
 | **D4** | `reports/FPGA_IMPLEMENTATION_REPORT.md`, `fpga/` | DE2-115 Quartus Prime Project, Pin Constraints, Fit/STA Reports & Hardware Plan |
-| **D5** | `reports/D5_Technical_Report.md` | Comprehensive Technical Report (12–20 pages equiv., verified results only) |
+| **D5** | `reports/D5_Technical_Report.md`, `reports/Topic7_Synchronous_and_Asynchronous_FIFO_IP_Report.pdf` | Comprehensive Technical Report (Markdown + Complete Illustrated PDF with Waveforms & 7 Hardware Demo Photos) |
 | **D6** | `presentation/Topic7_Synchronous_and_Asynchronous_FIFO_IP_Presentation.pptx`, `presentation/generate_pptx.py` | Technical Presentation (`18` slides, 16:9 widescreen, embedded waveform diagrams, ~15-min talk + speaker notes) |
 | **Closure** | `FINAL_CHECKLIST.md`, `FINAL_ENGINEERING_REVIEW.md` | Requirement/Guide checklist & end-to-end engineering sign-off |

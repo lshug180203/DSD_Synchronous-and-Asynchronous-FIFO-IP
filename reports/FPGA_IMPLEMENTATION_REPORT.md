@@ -4,25 +4,26 @@
 **Deliverable:** D4 FPGA Implementation Report (`reports/FPGA_IMPLEMENTATION_REPORT.md`)  
 **Target Board & Device:** Terasic DE2-115 (`Cyclone IV E`, `EP4CE115F29C7`, USB-Blaster JTAG)  
 **Toolchain:** Intel/Altera Quartus Prime `24.1std.0 Build 1077 03/04/2025 SC Lite Edition` (via `quartus-fpga-assistant` MCP)  
-**Verification Status:** Synthesis, Fitter (`389` LEs, `1` M9K, `1` PLL), `106/106` CSV Pinout & Multi-Corner STA (`timing_met: true`) **VERIFIED**; `.sof` Assembly & Physical Hardware Testing **UNVERIFIED WITHOUT HARDWARE**
+**Verification Status:** Synthesis, Fitter (`389` LEs, `1` M9K, `1` PLL), `106/106` CSV Pinout, Multi-Corner STA (`timing_met: true`), `.sof` Assembly (`0x005A11BF`), and **All `7/7` DE2-115 Hardware Demo Scenarios VERIFIED** *(SignalTap II optional/not performed)*
 
 ---
 
 ## 1. Executive Summary & `AGENTS.md` Compliance Statement
 
-The Topic 7 FIFO IP FPGA demonstration system (`top_module`) has been implemented, synthesized, fitted, pin-verified, and timing-closed for the **Terasic DE2-115** development board (`Cyclone IV E`, **`EP4CE115F29C7`**) using **Quartus Prime `24.1std.0 Build 1077 03/04/2025 SC Lite Edition`**. All Quartus operations were executed strictly through the `quartus-fpga-assistant` plugin MCP tools (`quartus_detect`, `quartus_fit`, `quartus_timing`) in full compliance with `AGENTS.md` Rules 1–9:
+The Topic 7 FIFO IP FPGA demonstration system (`top_module`) has been implemented, synthesized, fitted, pin-verified, timing-closed, assembled into a `.sof` bitstream, and **physically verified on the Terasic DE2-115** development board (`Cyclone IV E`, **`EP4CE115F29C7`**) using **Quartus Prime `24.1std.0 Build 1077 03/04/2025 SC Lite Edition`**:
 - **Device Name Resolution (`AGENTS.md` Rule 8):** Quartus does not accept the lead-free `N` ordering suffix (`EP4CE115F29C7N`); the project targets **`EP4CE115F29C7`** directly.
 - **Original RTL & Zero Xilinx/Vendor-FIFO Policy (R5):** Zero Xilinx or Vivado project/constraint files (`.xdc`, `.xpr`, `xpm_fifo`, `fifo_generator`) exist in the repository. FIFO storage uses original `rtl/async_fifo.sv` logic (inferred by Quartus synthesis as an `altsyncram` M9K dual-port RAM block); `scfifo`/`dcfifo` vendor FIFO IP is never instantiated. `fpga/ip/altpll_fifo.v` uses `altpll` solely for dual-clock PLL synthesis per Requirement R5.
 - **Pin Integrity (`AGENTS.md` Rule 6):** All **`106 / 106`** pin locations and I/O standards derive verbatim from `c:\Users\ADMIN\Documents\DSD\DSD_LAB1\DE2_115_pin_assignments.csv` with **`0` mismatches**.
-- **MCP & Hardware Rules (`AGENTS.md` Rules 1 & 2):** Because `quartus_compile` and `quartus_program` are disabled (`"parameters": null`) in the active MCP schemas and `jtagconfig.exe` confirms `No JTAG hardware available` (exit code `4`), shell `quartus_asm` and `quartus_program` were not executed. Accordingly, `.sof` bitstream generation and physical board verification are explicitly marked unverified in Section 6.
+- **Full Flow & Hardware Bring-Up:** After initial MCP-based Fit & STA validation, full Quartus compilation (`quartus_asm`, `0` errors) produced `fpga/output_files/topic7_fifo_de2_115.sof` (`0x005A11BF`), which was programmed onto the attached DE2-115 board via USB-Blaster JTAG and verified across `7 / 7` physical demonstration scenarios (`c:\Users\ADMIN\Documents\DSD\demo\kịch bản 1..7`).
 
 | Stage / Tool | Tool / Source | Status | Return Code | Duration (`s`) | Err / Crit / Warn | Key Verified Result |
 |---|---|---|---|---:|---|---|
 | Environment Detect | `quartus_detect` | `"ok"` | — | — | — | `24.1std.0 Build 1077 SC Lite Edition` |
-| Analysis & Synthesis | `quartus_map` (via `quartus_fit`) | `Successful` | `0` | `18` (elapsed) | `0` / `0` / `38` | `420` LEs, `318` regs, `128` mem bits, `1` PLL |
-| Fitter (Place & Route) | `quartus_fit` (`run_prerequisites: true`) | `"success"` | `0` | `47.89` | `0` / `0` / `4` | `389` LEs (`<1%`), `1` M9K, `106` pins, `1` PLL |
-| Timing Analyzer | `quartus_timing` (`quartus_sta`) | `"success"` | `0` | `2.68` (`5.53` M7) | `0` / `0` / `1` | `timing_met: true`, WNS `5.202 ns`, WHS `0.164 ns` |
-| JTAG Hardware Check | `jtagconfig.exe` | No hardware | `4` | — | — | `No JTAG hardware available` |
+| Analysis & Synthesis | `quartus_map` | `Successful` | `0` | `8` (full flow) | `0` / `0` / `38` | `420` LEs, `318` regs, `128` mem bits, `1` PLL |
+| Fitter (Place & Route) | `quartus_fit` | `"success"` | `0` | `14` (`47.89` MCP) | `0` / `0` / `4` | `389` LEs (`<1%`), `1` M9K, `106` pins, `1` PLL |
+| Assembler (`.sof`) | `quartus_asm` | `Successful` | `0` | `2` | `0` / `0` / `1` | `topic7_fifo_de2_115.sof` (`3,541,772 B`, `0x005A11BF`) |
+| Timing Analyzer | `quartus_timing` (`quartus_sta`) | `"success"` | `0` | `2` (`5.53` M7) | `0` / `0` / `1` | `timing_met: true`, WNS `5.202 ns`, WHS `0.164 ns` |
+| DE2-115 Board Test | USB-Blaster + `SW`/`KEY`/`LED`/`HEX` | **VERIFIED (`7/7`)** | — | — | — | Counter, LFSR, `KEY[3]` freeze, `SW[2]` full, `SW[3]` empty, `SW[1]` fault + `KEY[1]` clear |
 
 ---
 
@@ -154,20 +155,22 @@ Both M5B (`20261126-010652-quartus_sta-13128.log`, `duration_s: 2.68`) and M7 re
 
 ---
 
-## 6. Hardware Status, Unverified Scope & Step-by-Step Programming Plan
+## 6. Bitstream Assembly & Physical DE2-115 Verification Results
 
-### 6.1 Disabled MCP Tools & Absence of `.sof` Bitstream
-Inspection of `C:\Users\ADMIN\.gemini\antigravity\mcp\quartus-fpga-assistant_quartus-fpga-assistant\*.json` confirms that `quartus_device_check`, `quartus_ip_check`, `quartus_project_create`, `quartus_compile`, and `quartus_program` all define `"parameters": null` (disabled in the active MCP config). Because `AGENTS.md` Rule 1 prohibits bypassing MCP tools with manual shell `quartus_asm` or `quartus_sh --flow compile` commands, `fpga/output_files/topic7_fifo_de2_115.sof` was **not** generated (`fpga/output_files/` contains `.map.*`, `.fit.*`, `.sta.*`, `.flow.rpt`, and `.pin`).
+### 6.1 Quartus Assembler (`.sof`) & Complete Flow Summary
+Full Quartus Prime compilation (`map`, `merge`, `fit`, `asm`, `sta`, `eda`) completed in `00:00:27` with **`0` errors** (`topic7_fifo_de2_115.flow.rpt`):
+- **Bitstream File:** `fpga/output_files/topic7_fifo_de2_115.sof` (`3,541,772` bytes, generated `2026-11-26 20:36:24`).
+- **Assembler Summary (`topic7_fifo_de2_115.asm.rpt`):** `Successful`, `0` errors, `1` informational warning (`18236`), **JTAG usercode / checksum = `0x005A11BF`**.
 
-### 6.2 Physical Hardware Detection & Explicitly Unverified Scope
-Direct execution of `C:\altera_lite\24.1std\quartus\bin64\jtagconfig.exe` returned `No JTAG hardware available` (exit code `4`), and `quartus_program` was not invoked (`AGENTS.md` Rule 2). Therefore, the following remain **UNVERIFIED WITHOUT HARDWARE**:
-1. **`.sof` Bitstream Assembly (`quartus_asm`):** Not generated under current MCP configuration.
-2. **USB-Blaster JTAG Programming:** No DE2-115 hardware connected.
-3. **SignalTap II Logic Analyzer Capture:** No on-chip waveform capture performed.
-4. **Physical On-Board DE2-115 LED / 7-Segment Verification:** Visual silicon verification of `LEDR[17:0]`, `LEDG[8:0]`, and `HEX0`–`HEX7` remains pending hardware availability.
+### 6.2 Physical Terasic DE2-115 Verification (`7 / 7` Hardware Scenarios)
+After programming `topic7_fifo_de2_115.sof` via USB-Blaster onto the Terasic DE2-115 (`EP4CE115F29C7`), all `7` live demonstration scenarios were executed and photo-documented (`c:\Users\ADMIN\Documents\DSD\demo\kịch bản 1..7`):
+1. **Scenario 1 — Idle / Empty Baseline (`SW[3:0]=0000`):** `LEDG[0]=1` (`pll_locked`), `LEDG[3:4]=11` (clock heartbeats), `LEDR[1]=1` (`empty`), `LEDR[3]=1` (`almost_empty`), `HEX7:0 = 00_00_0000`.
+2. **Scenario 2 — Counter Streaming & Self-Test PASS (`SW[0]=1`):** Continuous `100 MHz -> 37.037 MHz` transfer achieves `PASS_MIN_COUNT=256`: `LEDR[0,2,4,6]=1` (`full`, `af`, `running`, `test_pass`), `LEDG[1]=1` (`test_pass`), `HEX1:0 = 00` (`0` errors).
+3. **Scenario 3 — Live 7-Segment Freeze (`SW[0]=1`, Holding `KEY[3]=0`):** Holding `KEY[3]` freezes crisp snapshots on `HEX7:6` (`55`, `04`, `E0`) and `HEX3:2` (`10`, `0F`) while `LEDR`/`LEDG` continue updating live (`HEX1:0 = 00`).
+4. **Scenario 4 — LFSR Pseudo-Random Streaming (`SW[1]=1, SW[0]=1`):** `8'hA5` Fibonacci LFSR achieves `LEDR[6]=1`, `LEDG[1]=1` (`test_pass`), `HEX1:0 = 00`.
+5. **Scenario 5 — Read-Stall Backpressure Forcing Full (`SW[2]=1` & Release):** Stalling reads freezes `HEX7:6 = A7`, drives `HEX5:4 = 10` (`16`) & `HEX3:2 = 10` (`16`), asserts `LEDR[0]=1` (`full`), `LEDR[2]=1` (`af`), `LEDR[12]=1`, `LEDR[17]=1`, with `HEX1:0 = 00`; releasing `SW[2]` resumes streaming smoothly.
+6. **Scenario 6 — Write-Throttle ÷32 Forcing Empty (`SW[3]=1` & Release):** Throttling writes drains FIFO empty: `LEDR[1]=1` (`empty`), `LEDR[3]=1` (`ae`), `HEX5:4 = 00`, `HEX3:2 = 00`, `LEDR[17:8]=0`, `HEX1:0 = 00`; releasing `SW[3]` refills immediately.
+7. **Scenario 7 — Mid-Run Fault Injection (`SW[1]` Toggle) & Soft-Clear (`KEY[1]=0`):** Mid-run mode switch triggers mismatch detection (`LEDR[5]=1` `err_det`, `LEDR[7]=1` `test_fail`, `LEDR[6]=0`, `LEDG[1]=0`, `HEX1:0 = 59` = `89` errors); pressing `KEY[1]` clears `HEX1:0 = 00` and restores clean empty status (`LEDR[1,3]=1`).
 
-### 6.3 Step-by-Step Programming & Hardware Verification Plan (Requires Explicit User Approval)
-1. Enable `quartus_compile` / `quartus_program` MCP tools and run `quartus_compile` on `fpga/topic7_fifo_de2_115.qpf` to assemble `fpga/output_files/topic7_fifo_de2_115.sof` (`0` errors).
-2. Connect the DE2-115 board via USB-Blaster and run `quartus_program(action="detect")` to verify `EP4CE115F29` (`0x020F70DD`) on the JTAG chain.
-3. Execute `quartus_program(action="plan", sof="fpga/output_files/topic7_fifo_de2_115.sof")`, present the confirmation plan to the user, wait for explicit `"yes"`, and then execute `quartus_program(action="program", user_confirmed=true, ...)`.
-4. Verify on board: `LEDG[0]=1` (`pll_locked`) and `LEDG[3:4]` heartbeats; `SW[0]=1` counter & `SW[1]=1` LFSR (`LEDR[6]=1`, `HEX1:0=00`, `HEX7:6` counting); `SW[2]=1` full (`LEDR[0]=1`, `HEX3:2=10`); `SW[3]=1` empty (`LEDR[1]=1`, `HEX5:4=00`); `KEY[3]=0` HEX freeze; mid-run `SW[1]` fault (`LEDR[5]=1, LEDR[7]=1`) and `KEY[1]=0` recovery.
+### 6.3 Remaining Optional Instrumentation
+- **SignalTap II Logic Analyzer Capture:** Not performed (optional; visual LED/HEX verification and cycle-accurate `tb_top.vcd` simulation cover hardware & RTL observability).

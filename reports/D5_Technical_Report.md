@@ -58,8 +58,8 @@ All metrics below were freshly verified with `RTL_MODIFIED = false` across M6 an
 - **RTL:** `7` original SystemVerilog modules (`1,365` lines) + `qmegawiz` `altpll_fifo.v` (`348` lines).
 - **Unit & Integration Simulation (`iverilog 12.0 -g2012 -Wall` + `vvp`):** `4/4` `TEST PASSED`, `0` warnings, `0` errors: `tb_sync_fifo` (`16/16` cov, `4` configs, `17,536` random txns), `tb_async_fifo` (`40,130` wr / `40,126` rd across `4` clock profiles), `tb_apb_fifo_slave` (`20/20` cov, `17,352` FIFO / `4,250` APB4 txns + Questa `vlog` clean), and `tb_top` (`12/12` cov, `6`-cycle PLL lock, `2,118` checked words).
 - **Opaque-Box E2E (`run_e2e.ps1 -Wave`, `Seed=20261125`):** `190/190 PASS` (`75+75+18+8+14`), `0` warnings, `0` DUT probes, `9` `.log` + `9` `.vcd`, `0` `.vvp` leftovers, Forensic Auditor **`CLEAN`**.
-- **Quartus Prime `24.1std.0` (`EP4CE115F29C7`):** `quartus_fit` (`return_code=0`, `0` errors, `0` critical warnings, `4` warnings): `389` LEs (`<1%`), `279` comb, `318` regs, `1` M9K (`128` bits), `1` PLL, `106/106` CSV pins. `quartus_timing` (`return_code=0`, `0` errors, `1` warning): `timing_met=true`, `WNS=5.202 ns`, `WHS=0.164 ns`, `TNS=0.000 ns`, `Fmax=222.87/206.78 MHz`, `0` unconstrained paths, `20` sync chains.
-- **Unverified Boundary:** `.sof` bitstream (`quartus_compile`/`quartus_asm`) was not generated (disabled in MCP; `AGENTS.md` Rule 1 forbids shell bypass), and `jtagconfig.exe` returned `No JTAG hardware available` (`exit 4`); physical board programming/SignalTap remain unverified.
+- **Quartus Prime `24.1std.0` (`EP4CE115F29C7`):** Full compilation flow (`map`, `fit`, `asm`, `sta`, `eda`) succeeded with `0` errors (`27 s` elapsed): `389` LEs (`<1%`), `279` comb, `318` regs, `1` M9K (`128` bits), `1` PLL, `106/106` CSV pins; `topic7_fifo_de2_115.sof` (`3,541,772` bytes, JTAG checksum `0x005A11BF`); `timing_met=true`, `WNS=5.202 ns`, `WHS=0.164 ns`, `TNS=0.000 ns`, `Fmax=222.87/206.78 MHz`, `0` unconstrained paths, `20` sync chains.
+- **Physical DE2-115 Silicon Verification (`7/7` Scenarios):** Programmed via USB-Blaster JTAG and photo-verified across all `7` live scenarios (`demo/kịch bản 1..7`): idle empty, Counter streaming (`PASS`), `KEY[3]` HEX freeze (`55`/`04`/`E0`), LFSR mode (`PASS`), `SW[2]` read-stall full (`A7`, `10`/`10`), `SW[3]` write-throttle empty (`00`/`00`), and `SW[1]` fault injection (`HEX1:0=59`, `LEDR[5,7]=1`) + `KEY[1]` soft-clear recovery. *(Optional SignalTap II logic analyzer capture not performed.)*
 
 ---
 
@@ -423,11 +423,18 @@ Executing `quartus_timing` (`status = "success"`, `return_code = 0`, `0` errors,
 - **Critical Paths:** Worst Setup (`5.202 ns` at `Slow 85C`) occurs on `wr_req_tgl_sys` (`CLOCK_50`) `-> u_disp_wr_req|sync_pipe[0][0]` (`clk[0]`, `Relationship = 10.000 ns`, `Skew = -3.300 ns`, `Data Delay = 1.446 ns`), while worst intra-domain `clk[0]` Setup is `5.513 ns` (`u_af|u_sync_r2w|sync_pipe[1][4] -> u_af|almost_full`). Worst Hold (`0.164 ns` at `Fast 0C`) is `u_sw_wr_sync|sync_pipe[1][2] -> u_af|wr_bin[0]` (`clk[0]`, `Skew = 0.244 ns`, `Data Delay = 0.492 ns`).
 - **Unconstrained Paths & Observed TimeQuest Metastability Metrics:** `0` Setup and `0` Hold unconstrained paths across all `6` categories (`Illegal Clocks`, `Unconstrained Clocks`, `Unconstrained Input Ports`, `Unconstrained Input Port Paths`, `Unconstrained Output Ports`, `Unconstrained Output Port Paths`). TimeQuest natively reports `Number of Synchronizer Chains Found: 20`, `Shortest Synchronizer Chain: 2 Registers`, `Typical MTBF of Design is 1e+09 years or 3.15e+16 seconds` (`Fraction of Chains for which MTBFs Could Not be Calculated: 0.400`), and `Worst Case Available Settling Time: 9.116 ns` (`Slow 85C`), `9.204 ns` (`Slow 0C`), `9.569 ns` (`Fast 0C`).
 
-### 6.4 Explicit Unverified Scope: `.sof` Bitstream & Physical Board Boundary
+### 6.4 Bitstream Assembly & Physical DE2-115 Hardware Verification
 
-Strict compliance with `AGENTS.md` Rules 1, 2, and 3 dictates transparent reporting of exact tool boundaries:
-1. **`.sof` Bitstream Not Generated:** In the `quartus-fpga-assistant` MCP server configuration, only `quartus_detect`, `quartus_fit`, and `quartus_timing` are active; `quartus_device_check`, `quartus_ip_check`, `quartus_project_create`, `quartus_compile`, and `quartus_program` are disabled (`"parameters": null`). Because `AGENTS.md` Rule 1 prohibits bypassing the plugin with hand-written `quartus_asm` / `quartus_sh` shell commands, `fpga/output_files/topic7_fifo_de2_115.sof` was **not** generated (though `map`, `fit`, `sta`, and `.pin` reports are all finalized).
-2. **Physical DE2-115 Hardware Absent:** `C:\altera_lite\24.1std\quartus\bin64\jtagconfig.exe` returned `No JTAG hardware available` (exit code `4`), and `quartus_program` was not executed (`AGENTS.md` Rule 2). Therefore, physical USB-Blaster download, on-board `LED`/`HEX` visual inspection, and live SignalTap II capture remain **unverified without attached hardware**. Full bitstream assembly and board verification require enabling `quartus_compile`/`quartus_program` in the MCP server (or user-run `quartus_asm` + `quartus_program(plan)` followed by explicit user confirmation) once a DE2-115 board is attached.
+Following static timing closure, the complete Quartus Prime compilation flow (`map`, `merge`, `fit`, `asm`, `sta`, `eda`) executed cleanly in `00:00:27` (`flow.rpt`, `0` errors):
+1. **`.sof` Bitstream Generated (`asm.rpt`):** `quartus_asm` assembled `fpga/output_files/topic7_fifo_de2_115.sof` (`3,541,772` bytes, JTAG usercode/checksum `0x005A11BF`, `0` errors, `1` warning `18236`).
+2. **Physical DE2-115 Silicon Verification (`7 / 7` Hardware Demo Scenarios):** After programming `topic7_fifo_de2_115.sof` onto the Terasic DE2-115 (`EP4CE115F29C7`) via USB-Blaster JTAG, all `7` interactive board scenarios were verified and photographed (`c:\Users\ADMIN\Documents\DSD\demo\kịch bản 1..7`):
+   - **Scenario 1 (Idle / Reset, `SW[3:0]=0000`):** `LEDG[0]=1` (`pll_locked`), `LEDG[3:4]=11` (clock heartbeats), `LEDR[1]=1` (`empty`), `LEDR[3]=1` (`almost_empty`), `HEX7:0 = 00_00_0000`.
+   - **Scenario 2 (Counter Streaming, `SW[0]=1`):** Continuous `100 MHz -> 37.037 MHz` transfer passes `PASS_MIN_COUNT=256`: `LEDR[0,2,4,6]=1` (`full`, `af`, `running`, `test_pass`), `LEDG[1]=1` (`test_pass`), `HEX1:0 = 00` (0 errors).
+   - **Scenario 3 (`KEY[3]` Display Freeze, `SW[0]=1`):** Holding `KEY[3]=0` freezes `HEX7:6` sharply at `55`, `04`, `E0` and `HEX3:2` at `10` / `0F` while `LEDR`/`LEDG` stay live and `HEX1:0 = 00`.
+   - **Scenario 4 (`SW[1]=1` LFSR Streaming):** `8'hA5` Fibonacci LFSR achieves `LEDR[6]=1`, `LEDG[1]=1` (`test_pass`), `HEX1:0 = 00`.
+   - **Scenario 5 (`SW[2]=1` Read-Stall Full & Release):** Stalling reads halts `HEX7:6 = A7`, fills `HEX5:4 = 10` (`16`) & `HEX3:2 = 10` (`16`), asserts `LEDR[0,2,12,17]=1`, with `HEX1:0 = 00`; releasing `SW[2]` resumes streaming error-free.
+   - **Scenario 6 (`SW[3]=1` Write-Throttle Empty & Release):** Throttling writes drains FIFO empty: `LEDR[1,3]=1` (`empty`, `almost_empty`), `HEX5:4 = 00`, `HEX3:2 = 00`, `LEDR[17:8]=0`, `HEX1:0 = 00`; releasing `SW[3]` refills immediately.
+   - **Scenario 7 (`SW[1]` Mid-Run Fault & `KEY[1]` Soft-Clear):** Mid-run mode toggle injects mismatches (`LEDR[5]=1` `err_det`, `LEDR[7]=1` `test_fail`, `LEDR[6]=0`, `LEDG[1]=0`, `HEX1:0 = 59` = `89` errors); pressing `KEY[1]=0` clears `HEX1:0 = 00` and restores clean empty state. *(Optional SignalTap II on-chip logic analyzer capture was not performed.)*
 
 ---
 
@@ -454,7 +461,7 @@ Across Phases 0–6, **16 engineering issues (`ISS-001`–`ISS-016`)** were disc
 | ID | Phase | Category | Resolution Summary | Final Status |
 |---|---|---|---|---|
 | **ISS-001** | P0 | Toolchain | Questa `vsim` license NIC mismatch; standardized on `iverilog 12.0` + procedural assertions + Questa `vlog -sv +define+SVA` / `-lint`. | **MITIGATED (Active)** |
-| **ISS-002** | P0 | Hardware | `jtagconfig` `No JTAG hardware available`; Fit/STA/sim verified; `.sof` & board JTAG documented unverified. | **OPEN (Hardware-Dependent)** |
+| **ISS-002** | P0/M7 | Hardware | Initially `No JTAG hardware available`; full Quartus `.sof` (`0x005A11BF`) subsequently built and all 7 DE2-115 scenarios verified on silicon. | **RESOLVED / VERIFIED ON HARDWARE** |
 | **ISS-003** | P0/M5B | Pins/Banks | `HEX3[1:0]` (`2.5 V`, Bank 5) vs. `HEX3[6:2]` (`3.3-V LVTTL`, Bank 4) resolved via per-pin `DE2_115.qsf_assignments.tcl` (`106/106` CSV match). | **RESOLVED / VERIFIED** |
 | **ISS-004** | P0/M2 | Spec/TB | Extended Guide `TC01`–`TC10` with `TC11` (thresholds) & `TC12` (wrap + mid-op reset) to satisfy `R4`. | **RESOLVED / VERIFIED** |
 | **ISS-005** | P1/M5A | Simulator/PLL | Avoided `$fatal` inside `always_ff`; realized `~37 MHz` via exact `ALTPLL` `50 * 20 / 27 = 37.037037 MHz`. | **RESOLVED / VERIFIED** |
@@ -478,10 +485,8 @@ Across Phases 0–6, **16 engineering issues (`ISS-001`–`ISS-016`)** were disc
 
 This project delivered a complete, original, parameterized **Synchronous and Asynchronous FIFO IP suite** with a zero-wait-state **AMBA APB4 status/control slave** and a **Terasic DE2-115 FPGA demonstration system**. Every design contract frozen in Phase 1 (`INTERFACE_SPEC.md`, `docs/REGISTER_MAP.md`) held intact through M6 without requiring RTL changes after M5A (`RTL_MODIFIED = false`). Across `4` multi-configuration unit/integration testbenches (`40,130` async writes across 4 clock profiles, `17,536` sync stress transactions, `17,352` FIFO / `4,250` APB4 transactions, `2,118` top-level pattern words) and `190` opaque-box E2E tests across 5 tiers, every simulation compiled with **`0` warnings**, passed with **`0` errors**, and passed an independent whole-project Forensic Integrity Audit (**`CLEAN`**). On Cyclone IV E (`EP4CE115F29C7`), Quartus Prime `24.1std.0` closed timing cleanly across all three PVT corners (`389` LEs, `1` M9K, `1` PLL, `106/106` CSV-verified pins, `WNS = 5.202 ns`, `WHS = 0.164 ns`, `0` unconstrained paths, `20` synchronizer chains).
 
-**Recommended Next Steps (When Physical Hardware Is Available):**
-1. Enable `quartus_compile` and `quartus_program` (or run `quartus_asm` locally) to generate `fpga/output_files/topic7_fifo_de2_115.sof`.
-2. Connect a Terasic DE2-115 board via USB-Blaster, confirm detection with `jtagconfig`, obtain explicit user authorization (`AGENTS.md` Rule 2), and program the device.
-3. Execute the physical `SW[0..3]` / `KEY[0,1,3]` test script and optionally attach a SignalTap II Logic Analyzer instance on `wr_clk` / `rd_clk` to capture live M9K transactions on silicon.
+**Optional Further Enhancement:**
+If internal M9K signal waveforms are desired beyond visual `LED`/`HEX` verification and `tb_top` simulation, a SignalTap II Logic Analyzer instance can optionally be attached on `wr_clk` / `rd_clk` in a future instrumentation build.
 
 ### 8.2 Requirement & Deliverable Compliance Matrix
 
@@ -491,8 +496,8 @@ This project delivered a complete, original, parameterized **Synchronous and Asy
 | **R2** Sync & Async FIFO RTL (`D2`) | `sync_fifo.sv`, `synchronizer.sv`, `async_fifo.sv` original RTL, verified in unit + E2E + Quartus. | **COMPLETE** |
 | **R3** APB4 Status Slave (`D2`) | `apb_fifo_slave.sv` APB4 protocol, `0x00`–`0x20`, dual 4-phase toggle CDC, `0` errors. | **COMPLETE** |
 | **R4** Verification Package (`D3`) | `4/4` unit/integ TBs + `190/190` E2E Tiers 1–5, `9` logs + `9` VCDs, `0` warnings, Auditor `CLEAN`. | **COMPLETE** |
-| **R5** DE2-115 Quartus Project (`D4`) | `fpga/*` (`106/106` CSV pins, `fit` & `sta` `timing_met=true`); **`.sof` & physical JTAG explicitly unverified**. | **COMPLETE (w/ Hardware Caveat)** |
-| **R6** Deliverables `D1`, `D5`, `D6` | `D1` (`reports/D1_Design_Specification.md`), `D5` (`reports/D5_Technical_Report.md`), `D6` (`presentation/D6_Presentation.md`), stretch goals excluded. | **COMPLETE** |
+| **R5** DE2-115 Quartus Project (`D4`) | `fpga/*` (`106/106` CSV pins, `fit` & `sta` `timing_met=true`, `.sof` `0x005A11BF`, `7/7` DE2-115 silicon scenarios verified). | **COMPLETE (Silicon Verified)** |
+| **R6** Deliverables `D1`, `D5`, `D6` | `D1` (`reports/D1_Design_Specification.md`), `D5` (`reports/D5_Technical_Report.md`, `Topic7_Synchronous_and_Asynchronous_FIFO_IP_Report.pdf`), `D6` (`presentation/Topic7_Synchronous_and_Asynchronous_FIFO_IP_Presentation.pptx`), stretch goals excluded. | **COMPLETE** |
 
 ### 8.3 References
 
